@@ -1,0 +1,10 @@
+<button
+  (click)="buttonClicked.emit()"
+  [ngClass]="{
+    primary: type() === ButtonType.PRIMARY,
+    destructive: type() === ButtonType.DESTRUCTIVE,
+    ghost: type() === ButtonType.GHOST
+  }"
+>
+  {{ text }}
+</button>
