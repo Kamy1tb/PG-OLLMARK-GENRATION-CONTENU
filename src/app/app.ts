@@ -12,4 +12,15 @@ import { NavbarComponent } from './components/widgets/navbar/navbar';
 })
 export class App {
   protected readonly title = signal('Front');
+  ongletActif = 'Boutique';
+
+  onTabChange(onglet: string) {
+    this.ongletActif = onglet;
+    console.log('Changement d\'onglet vers :', onglet);
+  }
+
+  onRightButtonClick(label: string) {
+    console.log('Action déclenchée sur le bouton :', label);
+   
+  }
 }

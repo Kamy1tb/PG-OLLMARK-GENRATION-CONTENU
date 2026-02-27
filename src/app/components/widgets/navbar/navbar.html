@@ -1,17 +1,24 @@
 <nav class="navbar-container">
   <ul class="nav-links-left">
-    <li [class.active]="activeTab === 'Boutique'" (click)="selectTab('Boutique')">
-      Boutique
-    </li>
-    <li [class.active]="activeTab === 'Produit'" (click)="selectTab('Produit')">
-      Produit
-    </li>
-    <li [class.active]="activeTab === 'Codes promotionnels'" (click)="selectTab('Codes promotionnels')">
-      Codes promotionnels
-    </li>
+    @for (tab of tabs; track tab) {
+      <li tabindex="0" 
+          [class.active]="activeTab === tab" 
+          (click)="selectTab(tab)"
+          (keydown.enter)="selectTab(tab)">
+        {{ tab }}
+      </li>
+    }
   </ul>
 
   <div class="nav-links-right">
-    <span class="selected-tab">Sélectionné</span>
+    @if (rightButtonLabel) {
+      <span class="selected-tab"
+            tabindex="0"
+            role="button"
+            (click)="clickOnSelected()"
+            (keydown.enter)="clickOnSelected()">
+        {{ rightButtonLabel }}
+      </span>
+    }
   </div>
 </nav>

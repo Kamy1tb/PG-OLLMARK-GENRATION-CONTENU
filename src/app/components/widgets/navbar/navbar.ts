@@ -1,20 +1,35 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css']
 })
 export class NavbarComponent {
-  activeTab: string = 'Boutique';
+  
+  @Input() tabs: string[] = []; 
+  
+  
+  @Input() activeTab = ''; 
 
+ 
+  @Input() rightButtonLabel = ''; 
+
+  
   @Output() tabChange = new EventEmitter<string>();
 
-  selectTab(tabName: string) {
-    this.activeTab = tabName;
-    this.tabChange.emit(tabName);
+  
+  @Output() selectedClick = new EventEmitter<string>();
+
+  
+  selectTab(tab: string) {
+    this.activeTab = tab;
+    this.tabChange.emit(tab);
+  }
+
+  
+  clickOnSelected() {
+    this.selectedClick.emit(this.rightButtonLabel);
   }
 }
