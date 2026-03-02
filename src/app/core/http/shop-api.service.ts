@@ -5,6 +5,15 @@ import { Shop, ShopFilters, ShopCategory, CategoryFilters } from '../../models/s
 import { Paginated } from '../../models/pagination.model';
 import { mapShopFromDto, mapCategoryFromDto, GeoLocatedShopDto, CategoryDto } from './shop.mapper';
 
+interface PaginatedApiResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  last: boolean;
+}
+
 export interface IShopRepository {
   search(filters: ShopFilters): Observable<Paginated<Shop>>;
   getCategories(): Observable<ShopCategory[]>;
@@ -37,7 +46,7 @@ export class ShopApiService implements IShopRepository {
       params = params.set('category', filters.category.join(','));
     }
 
-    return this.http.get<any>(`${this.baseUrl}/shop`, { params }).pipe(
+    return this.http.get<PaginatedApiResponse<GeoLocatedShopDto>>(`${this.baseUrl}/shop`, { params }).pipe(
       map(response => ({
         content: response.content.map((item: GeoLocatedShopDto) => mapShopFromDto(item)),
         totalElements: response.totalElements,
@@ -53,7 +62,7 @@ export class ShopApiService implements IShopRepository {
    * Récupère les catégories - GET /v2/public/category
    */
   getCategories(): Observable<ShopCategory[]> {
-    return this.http.get<any>(`${this.baseUrl}/category`).pipe(
+    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`).pipe(
       map(response => {
         const content = response.content || [];
         return content.map((dto: CategoryDto) => mapCategoryFromDto(dto));
@@ -73,7 +82,7 @@ export class ShopApiService implements IShopRepository {
       params = params.set('q', filters.q);
     }
 
-    return this.http.get<any>(`${this.baseUrl}/category`, { params }).pipe(
+    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`, { params }).pipe(
       map(response => ({
         content: response.content.map((dto: CategoryDto) => mapCategoryFromDto(dto)),
         totalElements: response.totalElements,
