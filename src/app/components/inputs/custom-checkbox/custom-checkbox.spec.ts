@@ -22,10 +22,10 @@ describe('CustomCheckbox', () => {
 
   // Test pour vérifier l'affichage
   it('devrait afficher correctement le titre et le sous-titre', () => {
-    component.title = 'Nom';
-    component.subtitle = 'Boucherie';
-    
-    fixture.detectChanges(); 
+    component.checkTitle = 'Nom';
+    component.checkSub = 'Boucherie';
+
+    fixture.detectChanges();
 
     // On va chercher les éléments HTML générés
     const compiled = fixture.nativeElement as HTMLElement;
