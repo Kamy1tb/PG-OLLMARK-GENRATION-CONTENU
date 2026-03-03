@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Button } from './button';
+import {ButtonType} from '../../../models/ButtonType';
 
 describe('Button', () => {
   let component: Button;
@@ -13,6 +14,8 @@ describe('Button', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(Button);
+    fixture.componentRef.setInput("buttonText", "TEST")
+    fixture.componentRef.setInput("buttonType", ButtonType.BASIC)
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
