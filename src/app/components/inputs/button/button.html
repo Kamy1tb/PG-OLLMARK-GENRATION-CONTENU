@@ -1,10 +1,11 @@
 <button
+  class="Button"
   (click)="buttonClicked.emit()"
   [ngClass]="{
-    primary: type() === ButtonType.PRIMARY,
-    destructive: type() === ButtonType.DESTRUCTIVE,
-    ghost: type() === ButtonType.GHOST
+    primary: buttonType() === ButtonType.PRIMARY,
+    destructive: buttonType() === ButtonType.DESTRUCTIVE,
+    ghost: buttonType() === ButtonType.GHOST
   }"
 >
-  {{ text }}
+  <p> {{ buttonText() }}</p>
 </button>

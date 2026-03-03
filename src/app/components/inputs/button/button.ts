@@ -12,7 +12,7 @@ import {NgClass} from '@angular/common';
 })
 export class Button {
   buttonClicked = output<void>()
-  text = input.required<string>()
-  type = input.required<ButtonType>()
+  buttonText = input.required<string>()
+  buttonType = input.required<ButtonType>()
   protected readonly ButtonType = ButtonType;
 }
