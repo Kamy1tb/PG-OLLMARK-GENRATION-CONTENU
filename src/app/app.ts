@@ -1,12 +1,15 @@
-import {Component, inject, OnInit, ViewEncapsulation} from '@angular/core';
-import {ShopApiService} from './core/http/shop-api.service';
-import {createDefaultShopFilters, Shop} from './models/shop.model';
-
-// import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { SearchBar } from './components/inputs/search-bar/search-bar';
+import { ShopCard } from './components/shop-card/shop-card';
+import { ShopApiService } from './core/http/shop-api.service';
+import { Shop, createDefaultShopFilters } from './models/shop.model';
+import { CommonModule } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [CommonModule, SearchBar, ShopCard, RouterOutlet],
   templateUrl: './app.html',
   encapsulation: ViewEncapsulation.None,
   styleUrl: './app.css'
