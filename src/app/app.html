@@ -1,8 +1,10 @@
 <div>
-  <app-button [buttonType]="ButtonType.BASIC" [buttonText]="'Test'"></app-button>
-  <app-button [buttonType]="ButtonType.PRIMARY" [buttonText]="'Test'"></app-button>
-  <app-button [buttonType]="ButtonType.DESTRUCTIVE" [buttonText]="'Test'"></app-button>
-  <app-button [buttonType]="ButtonType.GHOST" [buttonText]="'Test'"></app-button>
+  <app-navbar>
+    <app-tab tabText="Boutiques" [isSelected]="true" (tabClicked)="console.log('Boutiques')"></app-tab>
+    <app-tab tabText="Produits" (tabClicked)="console.log('Produits')"></app-tab>
+    <app-tab tabText="Codes promo." (tabClicked)="console.log('Codes promo.')"></app-tab>
+    <app-tab tabText="Sélectionnés" [isSpecial]="true" (tabClicked)="console.log('Sélectionnés')"></app-tab>
+  </app-navbar>
 </div>
 
 <!--router-outlet>
