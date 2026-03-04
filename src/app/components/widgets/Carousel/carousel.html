@@ -19,7 +19,7 @@
       <div
         class="carousel-item"
         *ngFor="let item of items(); let i = index"
-        [ngClass]="{'active': i === selectedIndex}"
+        [class]="{'active': i === selectedIndex}"
         (click)="onSelectItem(i)"
         (keydown.enter)="onSelectItem(i)"
         tabindex="0"
