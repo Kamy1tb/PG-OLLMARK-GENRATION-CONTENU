@@ -13,7 +13,7 @@ export class CustomCheckbox {
 
   checkedChange = output<boolean>();
 
-  inputId = `checkbox-${Math.random().toString(36).substring(2, 9)}`;
+  inputId = `checkbox-${window.self.crypto.randomUUID()}`;
 
   onToggle(event: Event): void {
     const inputElement = event.target as HTMLInputElement;
