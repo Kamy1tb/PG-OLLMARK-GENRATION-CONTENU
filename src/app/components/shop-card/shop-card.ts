@@ -1,11 +1,11 @@
 import {Component, Input, input, output} from '@angular/core';
-import {CommonModule, NgOptimizedImage} from '@angular/common';
+import {CommonModule} from '@angular/common';
 import {Shop} from '../../models/shop.model';
 
 @Component({
   selector: 'app-shop-card',
   standalone: true,
-  imports: [CommonModule, NgOptimizedImage],
+  imports: [CommonModule],
   templateUrl: './shop-card.html',
   styleUrl: './shop-card.css',
 })
