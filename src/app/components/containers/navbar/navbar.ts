@@ -1,4 +1,4 @@
-import {Component, ViewEncapsulation} from '@angular/core';
+import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 
 export interface NavItem {
@@ -11,7 +11,6 @@ export interface NavItem {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './navbar.html',
-  encapsulation: ViewEncapsulation.None,
   styleUrl: './navbar.css'
 })
 export class NavbarComponent {
