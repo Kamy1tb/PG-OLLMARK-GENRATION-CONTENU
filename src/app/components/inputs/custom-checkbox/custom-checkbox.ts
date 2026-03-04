@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, input, output} from '@angular/core';
 
 @Component({
   selector: 'app-custom-checkbox',
@@ -7,11 +7,12 @@ import {Component, EventEmitter, Input, Output} from '@angular/core';
   styleUrls: ['./custom-checkbox.css']
 })
 export class CustomCheckbox {
-  @Input() title = '';
-  @Input() subtitle = '';
-  @Input() checked = false;
+  title = input<string>('');
+  subtitle = input<string>('');
+  checked = input<boolean>(false);
 
-  @Output() checkedChange = new EventEmitter<boolean>();
+  checkedChange = output<boolean>();
+
   inputId = `checkbox-${Math.random().toString(36).substring(2, 9)}`;
 
   onToggle(event: Event): void {
