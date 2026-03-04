@@ -134,7 +134,7 @@ export class ShopViewComponent implements OnInit {
 
   // --- Écouteurs d'événements ---
 
-  onSelectedClick(label: string): void {
+  onSelectedClick(): void {
     this.showSelected = !this.showSelected;
   }
 

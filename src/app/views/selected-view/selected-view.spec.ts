@@ -8,15 +8,14 @@ describe('SelectedView - Logique de Sélection', () => {
   let component: SelectedView;
   let store: ShopSelectionStore;
 
-  // Mock d'une boutique déjà importée dans la liste
-  const mockShop: Shop = {
+  const mockShop = {
     id: 'shop-123',
     label: 'Boucherie Saint Clement',
     address: { formatted: '96 Rue Louis Blanc, 76100 Rouen' },
     humanUrl: 'ollca.com/rouen/boutique',
     primaryCategory: { label: 'Boucherie' },
     photos: [{ id: 'p1', url: 'url1' }]
-  } as any;
+  } as unknown as Shop;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
