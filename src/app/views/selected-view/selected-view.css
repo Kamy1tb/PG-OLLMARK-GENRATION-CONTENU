@@ -167,12 +167,12 @@
   flex-direction: column;
   gap: 12px;
 
-  /* Barre de scroll fine pour Firefox */
+  
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
 
-/* Style de la barre pour Chrome, Edge et Penpot Desktop */
+
 .entries-list::-webkit-scrollbar {
   width: 6px;
 }
