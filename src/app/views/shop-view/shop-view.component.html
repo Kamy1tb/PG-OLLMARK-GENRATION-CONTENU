@@ -43,7 +43,7 @@
   }
 
   @if (showSelected) {
-    <app-selected-view />
+    <app-selected-view (editEntry)="onEditShop($event)" />
   }
 
   @if (showModal && selectedShop) {
@@ -54,5 +54,5 @@
       (confirmed)="onModalConfirm()"
     />
   }
-
+    <app-toast/>
 </div>
