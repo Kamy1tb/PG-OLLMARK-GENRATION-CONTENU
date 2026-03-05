@@ -12,6 +12,8 @@ import {SelectedView} from '../selected-view/selected-view';
 import {ShopSelectionService} from '../../services/shop-selection/shop-selection.service';
 import { ToastComponent } from '../../components/toast/toast.component';
 
+import {ShopSelectionStore} from '../../stores/shop-selection.store';
+
 
 @Component({
   selector: 'app-shop-view',
@@ -23,6 +25,7 @@ import { ToastComponent } from '../../components/toast/toast.component';
 export class ShopViewComponent implements OnInit {
   private readonly shopApi = inject(ShopApiService);
   private readonly selectionService = inject(ShopSelectionService);
+  private readonly shopStore = inject(ShopSelectionStore);
 
   navTabs: NavItem[] = [
     { label: 'Boutique', route: '/boutique' },
@@ -183,4 +186,7 @@ export class ShopViewComponent implements OnInit {
     this.showModal = true;
   }
 
+  isShopSelected(shopId: string): boolean {
+    return this.shopStore.entries().some((e) => e.shop.id === shopId);
+  }
 }
