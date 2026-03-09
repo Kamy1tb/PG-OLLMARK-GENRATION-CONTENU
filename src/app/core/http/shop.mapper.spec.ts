@@ -114,11 +114,11 @@ describe('ShopMapper', () => {
       const result = mapMedia(dto)
       expect(result).toBeTruthy()
       expect(result!.id).toBe(dto.id)
-      expect(result!.url.startsWith("https://test.com")).toBeTrue()
-      expect(result!.url.endsWith("/img")).toBeTrue()
-      expect(result!.url.includes("/fit-in/")).toBeTrue()
-      expect(result!.og).toBeTruthy()
-      expect(result!.og).toBe(dto.url)
+      expect(result!.thumb.startsWith("https://test.com")).toBeTrue()
+      expect(result!.thumb.endsWith("/img")).toBeTrue()
+      expect(result!.thumb.includes("/fit-in/")).toBeTrue()
+      expect(result!.url).toBeTruthy()
+      expect(result!.url).toBe(dto.url)
     });
 
     it('should return null if given falsy object', () => {
