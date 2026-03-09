@@ -1,0 +1,53 @@
+.base-card {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 117px;
+
+  &:hover > .base-image > img {
+    transform: scale(1.05);
+  }
+}
+
+.base-image {
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+  contain: strict;
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+}
+
+.base-info {
+  padding: 12px;
+  background: var(--widget-surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > p {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 0 0;
+  }
+
+  > div {
+    display: flex;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+}
