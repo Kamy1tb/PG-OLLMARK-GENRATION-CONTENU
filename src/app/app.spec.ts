@@ -1,3 +1,4 @@
+import {logger} from "../pino"
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {App} from './app';
 import {ShopApiService} from './core/http/shop-api.service';
@@ -84,7 +85,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     tick();
-    console.log(fixture.nativeElement)
+    logger.log(fixture.nativeElement)
     const shopView = fixture.nativeElement.querySelector('router-outlet');
     expect(shopView).toBeTruthy();
   }));

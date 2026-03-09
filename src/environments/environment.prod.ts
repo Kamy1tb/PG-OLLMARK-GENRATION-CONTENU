@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: '${BACKEND_URL}'
+  apiUrl: '${BACKEND_URL}',
+  minimumLogLevel: "error"
 };
