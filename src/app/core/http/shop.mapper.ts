@@ -99,7 +99,7 @@ export function mapMedia(dto?: MediaDto): ShopMedia | null {
   if (!dto) return null
   const url = new URL(dto.url)
   url.pathname = `/fit-in/${IMG_DIMS.w * RATIO_MUL}x${IMG_DIMS.h * RATIO_MUL}/${url.pathname}`
-  return {id: dto.id, url: url.toString(), og: dto.url};
+  return {id: dto.id, thumb: url.toString(), url: dto.url};
 }
 
 function mapGeoPoint(geo?: { coordinates: [number, number] }): ShopGeoPoint | null {
