@@ -13,7 +13,7 @@ const DEFAULT_TIME = 500 // 0.5 second(s)
 })
 export class SearchBar {
   inputUpdated = output<string>()
-  timerId = 0
+  timerId: NodeJS.Timeout | undefined = undefined
   isFocused = signal<boolean>(false)
 
   onInputUpdate(event: Event) {

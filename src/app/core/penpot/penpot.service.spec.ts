@@ -1,26 +1,27 @@
-import { TestBed } from '@angular/core/testing';
-import { PENPOT_SERVICE, penpotServiceFactory, IPenpotService } from './penpot.service';
+import {TestBed} from '@angular/core/testing';
+import {IPenpotService, PENPOT_SERVICE, penpotServiceFactory} from './penpot.service';
+import {logger} from '../../../pino';
 
 describe('PenpotService', () => {
   let service: IPenpotService;
   let originalWindowParent: Window;
 
   beforeEach(() => {
-    
+
     originalWindowParent = window.parent;
-    
-   
-    spyOn(console, 'log');
+
+
+    spyOn(logger, 'info');
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: PENPOT_SERVICE, useFactory: penpotServiceFactory }
+        {provide: PENPOT_SERVICE, useFactory: penpotServiceFactory}
       ]
     });
   });
 
   afterEach(() => {
-    
+
     Object.defineProperty(window, 'parent', {
       writable: true,
       value: originalWindowParent
@@ -29,7 +30,7 @@ describe('PenpotService', () => {
 
   describe('Simulation Mode (Outside Penpot)', () => {
     beforeEach(() => {
-      
+
       Object.defineProperty(window, 'parent', {
         writable: true,
         value: window
@@ -41,45 +42,45 @@ describe('PenpotService', () => {
       expect(service.isSimulation).toBeTrue();
     });
 
-    it('should use console.log for createText', () => {
+    it('should use logger.info for createText', () => {
       service.createText('Test Text');
-      
-      
-      expect(console.log).toHaveBeenCalledWith(
-        '%c[Simulation Penpot]',
-        'color: #6366f1; font-weight: bold',
-        { type: 'create-text', content: 'Test Text' }
+
+
+      expect(logger.info).toHaveBeenCalledWith([
+        `%c[Simulation Penpot]`,
+        `color: #6366f1; font-weight: bold`,
+        {type: 'create-text', content: 'Test Text'}]
       );
     });
 
-    it('should use console.log for createImage', () => {
+    it('should use logger.info for createImage', () => {
       service.createImage('https://image.url');
-      
-      expect(console.log).toHaveBeenCalledWith(
+
+      expect(logger.info).toHaveBeenCalledWith([
         '%c[Simulation Penpot]',
         'color: #6366f1; font-weight: bold',
-        { type: 'create-rectangle-with-image', content: 'https://image.url' }
-      );
+        {type: 'create-rectangle-with-image', content: 'https://image.url'}
+      ]);
     });
 
-    it('should use console.log for notify', () => {
+    it('should use logger.info for notify', () => {
       service.notify('Notification test');
-      
-      expect(console.log).toHaveBeenCalledWith(
+
+      expect(logger.info).toHaveBeenCalledWith([
         '%c[Simulation Penpot]',
         'color: #6366f1; font-weight: bold',
-        { type: 'notify', content: 'Notification test' }
-      );
+        {type: 'notify', content: 'Notification test'}
+      ]);
     });
 
-    it('should use console.log for closePlugin', () => {
+    it('should use logger.info for closePlugin', () => {
       service.closePlugin();
-      
-      expect(console.log).toHaveBeenCalledWith(
+
+      expect(logger.info).toHaveBeenCalledWith([
         '%c[Simulation Penpot]',
         'color: #6366f1; font-weight: bold',
-        { type: 'close' }
-      );
+        {type: 'close'}
+      ]);
     });
   });
 
@@ -87,17 +88,17 @@ describe('PenpotService', () => {
     let mockParentPostMessage: jasmine.Spy;
 
     beforeEach(() => {
-      
+
       mockParentPostMessage = jasmine.createSpy('postMessage');
-      
+
       Object.defineProperty(window, 'parent', {
         writable: true,
-        value: { postMessage: mockParentPostMessage }
+        value: {postMessage: mockParentPostMessage}
       });
 
-      
+
       spyOn(window, 'addEventListener').and.callThrough();
-      
+
       service = TestBed.inject(PENPOT_SERVICE);
     });
 
@@ -111,37 +112,37 @@ describe('PenpotService', () => {
 
     it('should send a postMessage for createText', () => {
       service.createText('Test Text');
-      
-     
+
+
       expect(mockParentPostMessage).toHaveBeenCalledWith(
-        { type: 'create-text', content: 'Test Text' },
+        {type: 'create-text', content: 'Test Text'},
         '*'
       );
     });
 
     it('should send a postMessage for createImage', () => {
       service.createImage('https://image.url');
-      
+
       expect(mockParentPostMessage).toHaveBeenCalledWith(
-        { type: 'create-rectangle-with-image', content: 'https://image.url' },
+        {type: 'create-rectangle-with-image', content: 'https://image.url'},
         '*'
       );
     });
 
     it('should send a postMessage for notify', () => {
       service.notify('Notification Penpot');
-      
+
       expect(mockParentPostMessage).toHaveBeenCalledWith(
-        { type: 'notify', content: 'Notification Penpot' },
+        {type: 'notify', content: 'Notification Penpot'},
         '*'
       );
     });
 
     it('should send a postMessage for closePlugin', () => {
       service.closePlugin();
-      
+
       expect(mockParentPostMessage).toHaveBeenCalledWith(
-        { type: 'close' },
+        {type: 'close'},
         '*'
       );
     });
