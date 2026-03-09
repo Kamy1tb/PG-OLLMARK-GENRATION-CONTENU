@@ -85,7 +85,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     tick();
-    logger.trace(fixture.nativeElement)
+    logger.log(fixture.nativeElement)
     const shopView = fixture.nativeElement.querySelector('router-outlet');
     expect(shopView).toBeTruthy();
   }));

@@ -97,7 +97,7 @@ export class SelectedView {
   }
 
   onEditClick(shop: Shop): void {
-    logger.trace(`CLIC CAPTÉ DANS ENFANT (SelectedView) POUR ${shop.label}`);
+    logger.log(`CLIC CAPTÉ DANS ENFANT (SelectedView) POUR ${shop.label}`);
     this.selectedShop = shop;
     this.showModal = true;
   }

@@ -50,7 +50,7 @@ export class ShopSelectionService {
       this.contentStore.clearSelection();
     }, 300);
 
-    logger.trace(`Message envoyé directement à Penpot ${exportData}`);
+    logger.log(`Message envoyé directement à Penpot : ${exportData}`);
 
 
     this.contentStore.clearSelection();

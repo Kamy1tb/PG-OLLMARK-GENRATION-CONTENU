@@ -39,7 +39,7 @@ export class ShopApiService implements IShopRepository {
    * Recherche paginée des boutiques - GET /v2/public/shop
    */
   search(filters: ShopFilters): Observable<Paginated<Shop>> {
-    logger.trace(`3. Le service a bien reçu la commande avec : ${filters}`);
+    logger.log(`3. Le service a bien reçu la commande avec : ${filters}`);
     let params = new HttpParams()
       .set('page', (filters.page).toString())
       .set('size', filters.size.toString())
@@ -69,7 +69,7 @@ export class ShopApiService implements IShopRepository {
       params = params.append('sort', field);
     });
     // -------------------------------------------------------
-    logger.trace(`URL finale générée par Angular : ${params.toString()}`);
+    logger.log(`URL finale générée par Angular : ${params.toString()}`);
     return this.http.get<PaginatedApiResponse<GeoLocatedShopDto>>(`${this.baseUrl}/shop`, {params}).pipe(
       map(response => ({
         content: (response.content || []).map((item: GeoLocatedShopDto) => mapShopFromDto(item)),

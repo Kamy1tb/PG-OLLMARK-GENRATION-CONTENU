@@ -135,7 +135,7 @@ export class ShopViewComponent implements OnInit {
   }
 
   private loadShops(): void {
-    logger.trace('1. loadShops() a bien démarré');
+    logger.log('1. loadShops() a bien démarré');
     this.loading = true;
     this.currentPage = 1;
     this.hasMore = true;
@@ -200,13 +200,13 @@ export class ShopViewComponent implements OnInit {
   }
 
   onCategorySelect(categoryId: string | number): void {
-    logger.trace(`Catégorie sélectionnée : ${categoryId}`);
+    logger.log(`Catégorie sélectionnée : ${categoryId}`);
     this.selectedCategoryId = categoryId ? categoryId.toString() : undefined;
     this.loadShops();
   }
 
   onMarketplaceSelect(marketplaceId: string | number): void {
-    logger.trace(`Marketplace sélectionnée : ${marketplaceId}`);
+    logger.log(`Marketplace sélectionnée : ${marketplaceId}`);
     this.selectedCatalogId = marketplaceId ? marketplaceId.toString() : undefined;
     this.loadShops();
   }
