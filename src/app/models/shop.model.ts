@@ -24,6 +24,7 @@ export interface ShopAddress {
 export interface ShopMedia {
   id: string;
   url: string;
+  og?: string;
 }
 
 export interface ShopCategory {
