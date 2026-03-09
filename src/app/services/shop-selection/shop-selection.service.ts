@@ -4,6 +4,7 @@ import {ShopAttribute} from '../../models/shop-attribute.model';
 import {ContentSelectionStore} from '../../stores/content-selection.store';
 import {ShopSelectionStore} from '../../stores/shop-selection.store';
 import { ToastService } from '../toast/toast.service';
+import {logger} from '../../../pino';
 @Injectable({
   providedIn: 'root',
 })
@@ -19,7 +20,7 @@ export class ShopSelectionService {
     const selectedPhotos = shop.photos.filter((photo) => photoIds.has(photo.id));
 
     this.shopStore.addEntry(shop, attributes, selectedPhotos);
-    
+
     this.contentStore.clearSelection();
   }
 
@@ -29,7 +30,7 @@ export class ShopSelectionService {
     const photoIds = this.contentStore.selectedPhotoIds();
     const selectedPhotos = shop.photos.filter(photo => photoIds.has(photo.id));
 
-    
+
     const exportData = {
       shopLabel: attributes.includes('label') ? shop.label : null,
       address: attributes.includes('address') ? shop.address.formatted : null,
@@ -38,20 +39,20 @@ export class ShopSelectionService {
       photos: selectedPhotos.map(p => p.url)
     };
 
-    
+
     parent.postMessage({
       type: 'quick-import-direct',
       data: exportData
     }, '*');
-    
+
     setTimeout(() => {
       this.toastService.showSuccess();
       this.contentStore.clearSelection();
     }, 300);
-    
-    console.log('Message envoyé directement à Penpot', exportData);
-    
-    
+
+    logger.log(`Message envoyé directement à Penpot : ${exportData}`);
+
+
     this.contentStore.clearSelection();
   }
 

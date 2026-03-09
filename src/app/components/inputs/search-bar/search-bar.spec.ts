@@ -18,7 +18,7 @@ describe('SearchBar', () => {
     fixture.detectChanges();
     value = ""
     called = 0
-    component.timerId = 0
+    component.timerId = undefined
     component.inputUpdated.subscribe((v) => {
       value = v
       called += 1
@@ -39,7 +39,7 @@ describe('SearchBar', () => {
     }
     input.value = testValue
     input.dispatchEvent(new Event("input"))
-    expect(component.timerId).not.toBe(0)
+    expect(component.timerId).toBeTruthy()
     expect(value).toBe("")
     expect(called).toBe(0)
   })

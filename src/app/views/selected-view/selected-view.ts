@@ -10,6 +10,7 @@ import {Card} from '../../components/containers/card/card';
 import {Button} from '../../components/inputs/button/button';
 import {ButtonType} from '../../models/ButtonType';
 import {ShopFieldSelector} from '../../components/modals/shop-field-selector/shop-field-selector';
+import {logger} from '../../../pino';
 
 @Component({
   selector: 'app-selected-view',
@@ -96,7 +97,7 @@ export class SelectedView {
   }
 
   onEditClick(shop: Shop): void {
-    console.log('CLIC CAPTÉ DANS ENFANT (SelectedView) POUR :', shop.label);
+    logger.log(`CLIC CAPTÉ DANS ENFANT (SelectedView) POUR ${shop.label}`);
     this.selectedShop = shop;
     this.showModal = true;
   }
