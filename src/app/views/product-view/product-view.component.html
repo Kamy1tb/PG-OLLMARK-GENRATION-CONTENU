@@ -1,0 +1,23 @@
+<div class="product-view-container">
+  <div class="filters-row">
+    <app-search-bar (inputUpdated)="onSearchUpdate($event)"></app-search-bar>
+    <app-drop-down
+      label="Catégorie"
+      [options]="categoryOptions"
+      [showPlaceholder]="true"
+      (selectionChange)="onCategorySelect($event)">
+    </app-drop-down>
+    <app-drop-down
+      label="Tags"
+      [options]="tagOptions"
+      [showPlaceholder]="true"
+      (selectionChange)="onTagSelect($event)">
+    </app-drop-down>
+  </div>
+
+  <div class="products-grid">
+    @for (product of products; track product.id) {
+      <app-product-card [product]="product"></app-product-card>
+    }
+  </div>
+</div>
