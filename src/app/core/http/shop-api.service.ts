@@ -1,9 +1,10 @@
-import { Injectable, inject, InjectionToken } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
-import { Shop, ShopFilters, ShopCategory, CategoryFilters, Marketplace } from '../../models/shop.model';
-import { Paginated } from '../../models/pagination.model';
-import { mapShopFromDto, mapCategoryFromDto, GeoLocatedShopDto, CategoryDto } from './shop.mapper';
+import {inject, Injectable, InjectionToken} from '@angular/core';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {map, Observable} from 'rxjs';
+import {CategoryFilters, Marketplace, Shop, ShopCategory, ShopFilters} from '../../models/shop.model';
+import {Paginated} from '../../models/pagination.model';
+import {CategoryDto, GeoLocatedShopDto, mapCategoryFromDto, mapShopFromDto} from './shop.mapper';
+import {logger} from '../../../pino';
 
 interface PaginatedApiResponse<T> {
   content: T[];
@@ -16,8 +17,11 @@ interface PaginatedApiResponse<T> {
 
 export interface IShopRepository {
   search(filters: ShopFilters): Observable<Paginated<Shop>>;
+
   getCategories(): Observable<ShopCategory[]>;
+
   searchCategories(filters: CategoryFilters): Observable<Paginated<ShopCategory>>;
+
   getMarketplaces(): Observable<Marketplace[]>;
 }
 
@@ -35,7 +39,7 @@ export class ShopApiService implements IShopRepository {
    * Recherche paginée des boutiques - GET /v2/public/shop
    */
   search(filters: ShopFilters): Observable<Paginated<Shop>> {
-    console.log('3. Le service a bien reçu la commande avec :', filters);
+    logger.trace(`3. Le service a bien reçu la commande avec : ${filters}`);
     let params = new HttpParams()
       .set('page', (filters.page).toString())
       .set('size', filters.size.toString())
@@ -58,15 +62,15 @@ export class ShopApiService implements IShopRepository {
       params = params.set('catalog', filters.catalog);
     }
 
-    const sortFields =  ['-creationDate'];
+    const sortFields = ['-creationDate'];
 
     // On ajoute chaque critère de tri à l'URL via la méthode append
     sortFields.forEach(field => {
       params = params.append('sort', field);
     });
     // -------------------------------------------------------
-    console.log('URL finale générée par Angular :', params.toString());
-    return this.http.get<PaginatedApiResponse<GeoLocatedShopDto>>(`${this.baseUrl}/shop`, { params }).pipe(
+    logger.trace(`URL finale générée par Angular : ${params.toString()}`);
+    return this.http.get<PaginatedApiResponse<GeoLocatedShopDto>>(`${this.baseUrl}/shop`, {params}).pipe(
       map(response => ({
         content: (response.content || []).map((item: GeoLocatedShopDto) => mapShopFromDto(item)),
         totalElements: response.totalElements || 0,
@@ -83,11 +87,11 @@ export class ShopApiService implements IShopRepository {
    */
   getCategories(): Observable<ShopCategory[]> {
     const params = new HttpParams()
-    .set('size', '1000')
-    .set('sort', '-score')
-    .set('rootOnly', 'true');
+      .set('size', '1000')
+      .set('sort', '-score')
+      .set('rootOnly', 'true');
 
-    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`, { params }).pipe(
+    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`, {params}).pipe(
       map(response => {
         const content = response.content || [];
         return content.map((dto: CategoryDto) => mapCategoryFromDto(dto));
@@ -107,7 +111,7 @@ export class ShopApiService implements IShopRepository {
       params = params.set('q', filters.q);
     }
 
-    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`, { params }).pipe(
+    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/category`, {params}).pipe(
       map(response => ({
         content: (response.content || []).map((dto: CategoryDto) => mapCategoryFromDto(dto)),
         totalElements: response.totalElements || 0,
@@ -118,12 +122,13 @@ export class ShopApiService implements IShopRepository {
       }))
     );
   }
+
   getMarketplaces(): Observable<Marketplace[]> {
     const params = new HttpParams()
       .set('page', '1')
       .set('size', '99');
 
-    return this.http.get<PaginatedApiResponse<Marketplace>>(`${this.marketplaceBaseUrl}/marketplace`, { params }).pipe(
+    return this.http.get<PaginatedApiResponse<Marketplace>>(`${this.marketplaceBaseUrl}/marketplace`, {params}).pipe(
       map(response => response.content || [])
     );
   }

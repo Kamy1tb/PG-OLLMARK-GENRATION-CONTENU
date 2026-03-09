@@ -10,6 +10,7 @@ import {ShopFieldSelector} from '../../components/modals/shop-field-selector/sho
 import {ShopSelectionService} from '../../services/shop-selection/shop-selection.service';
 
 import {ShopSelectionStore} from '../../stores/shop-selection.store';
+import {logger} from '../../../pino';
 
 
 @Component({
@@ -134,7 +135,7 @@ export class ShopViewComponent implements OnInit {
   }
 
   private loadShops(): void {
-    console.log('1. loadShops() a bien démarré');
+    logger.trace('1. loadShops() a bien démarré');
     this.loading = true;
     this.currentPage = 1;
     this.hasMore = true;
@@ -199,13 +200,13 @@ export class ShopViewComponent implements OnInit {
   }
 
   onCategorySelect(categoryId: string | number): void {
-    console.log('Catégorie sélectionnée :', categoryId);
+    logger.trace(`Catégorie sélectionnée : ${categoryId}`);
     this.selectedCategoryId = categoryId ? categoryId.toString() : undefined;
     this.loadShops();
   }
 
   onMarketplaceSelect(marketplaceId: string | number): void {
-    console.log('Marketplace sélectionnée :', marketplaceId);
+    logger.trace(`Marketplace sélectionnée : ${marketplaceId}`);
     this.selectedCatalogId = marketplaceId ? marketplaceId.toString() : undefined;
     this.loadShops();
   }
