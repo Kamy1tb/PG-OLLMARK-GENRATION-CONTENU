@@ -1,5 +1,7 @@
-import { Shop, ShopAddress, ShopCategory, ShopMedia, ShopGeoPoint } from '../../models/shop.model';
+import {Shop, ShopAddress, ShopCategory, ShopGeoPoint, ShopMedia} from '../../models/shop.model';
 
+const RATIO_MUL = 3
+const IMG_DIMS = {w: 269, h: 187} // -> aspect ratio of all Ollca images
 /**
  * DTOs correspondant à la réponse JSON de l'API Ollca
  */
@@ -94,15 +96,17 @@ function mapAddress(dto?: AddressDto): ShopAddress {
 }
 
 function mapMedia(dto?: MediaDto): ShopMedia | null {
-  return dto ? { id: dto.id, url: dto.url } : null;
+  return dto ? mapMediaRequired(dto) : null;
 }
 
 function mapMediaRequired(dto: MediaDto): ShopMedia {
-  return { id: dto.id, url: dto.url };
+  const url = new URL(dto.url)
+  url.pathname = `/fit-in/${IMG_DIMS.w * RATIO_MUL}x${IMG_DIMS.h * RATIO_MUL}/${url.pathname}`
+  return {id: dto.id, url: url.toString()};
 }
 
 function mapCategory(dto?: CategoryDto): ShopCategory | null {
-  return dto ? { id: dto.id, label: dto.label } : null;
+  return dto ? {id: dto.id, label: dto.label} : null;
 }
 
 function mapGeoPoint(geo?: { coordinates: [number, number] }): ShopGeoPoint | null {
