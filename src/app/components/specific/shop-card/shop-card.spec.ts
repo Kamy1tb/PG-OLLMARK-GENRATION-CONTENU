@@ -20,7 +20,7 @@ function createMockShop(overrides: Partial<Shop> = {}): Shop {
     humanUrl: 'ollca.com/paris/boutiques/ma-boutique',
     technicalUrl: null,
     eligibilityUrl: null,
-    logo: { id: 'logo1', url: 'https://example.com/logo.jpg' },
+    logo: { id: 'logo1', thumb: 'https://example.com/logo.jpg' },
     photos: [],
     primaryCategory: { id: 'cat1', label: 'Boulangerie' },
     geolocation: { latitude: 48.8566, longitude: 2.3522 },
@@ -64,7 +64,7 @@ describe('ShopCard', () => {
 
     const shopWithPhoto = createMockShop({
       logo: null,
-      photos: [{ id: 'photo1', url: 'https://example.com/photo.jpg' }]
+      photos: [{ id: 'photo1', thumb: 'https://example.com/photo.jpg' }]
     });
     fixture.componentRef.setInput("shop", shopWithPhoto)
     fixture.detectChanges();
