@@ -1,0 +1,71 @@
+import {inject, Injectable} from '@angular/core';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {map, Observable} from 'rxjs';
+import {Product, ProductFilters} from '../../models/product.model';
+import {Paginated} from '../../models/pagination.model';
+import {mapProductFromDto, ProductReadingDto} from './product.mapper';
+import {logger} from '../../../pino';
+
+interface PaginatedApiResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  last: boolean;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductApiService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = '/product-api/v2';
+  
+
+  /**
+   * Recherche paginée des produits - GET /v2/public/product/search
+   */
+  search(filters: ProductFilters): Observable<Paginated<Product>> {
+    logger.log(`ProductAPI - Recherche avec filtres : ${JSON.stringify(filters)}`);
+    
+    let params = new HttpParams()
+      .set('page', filters.page.toString())
+      .set('size', filters.size.toString())
+      .set('statusFilter', 'ACTIVE');
+
+    if (filters.q) {
+      params = params.set('q', filters.q);
+    }
+
+    if (filters.categoryIds?.length) {
+      params = params.set('categoryIds', filters.categoryIds.join(','));
+    }
+
+    if (filters.catalogIds?.length) {
+      params = params.set('catalogIds', filters.catalogIds.join(','));
+    }
+
+    if (filters.tagIds?.length) {
+      params = params.set('tagIds', filters.tagIds.join(','));
+    }
+
+    const sortFields = filters.sort || ['rank'];
+
+    sortFields.forEach(field => {
+      params = params.append('sort', field);
+    });
+
+    logger.log(`ProductAPI - URL finale : ${params.toString()}`);
+    return this.http.get<PaginatedApiResponse<ProductReadingDto>>(`${this.baseUrl}/public/product/search`, {params}).pipe(
+      map(response => ({
+        content: (response.content || []).map((item: ProductReadingDto) => mapProductFromDto(item)),
+        totalElements: response.totalElements || 0,
+        totalPages: response.totalPages || 0,
+        size: response.size,
+        number: (response.number || 0) + 1,
+        last: response.last ?? true
+      }))
+    );
+  }
+}

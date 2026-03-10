@@ -1,0 +1,24 @@
+import {Component, output, signal} from '@angular/core';
+import {NgOptimizedImage} from '@angular/common';
+
+const DEFAULT_TIME = 500 // 0.5 second(s)
+
+@Component({
+  selector: 'app-search-bar',
+  imports: [
+    NgOptimizedImage,
+  ],
+  templateUrl: './search-bar.html',
+  styleUrl: './search-bar.scss',
+})
+export class SearchBar {
+  inputUpdated = output<string>()
+  timerId: NodeJS.Timeout | undefined = undefined
+  isFocused = signal<boolean>(false)
+
+  onInputUpdate(event: Event) {
+    clearTimeout(this.timerId)
+    const userInput = (event.target as HTMLInputElement).value
+    this.timerId = setTimeout(() => this.inputUpdated.emit(userInput), DEFAULT_TIME)
+  }
+}

@@ -1,0 +1,32 @@
+import {ChangeDetectionStrategy, Component, computed, input, output} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Shop} from '../../../models/shop.model';
+import {BaseCard, PLACEHOLDER_URL} from '../base-card/base-card';
+
+@Component({
+  selector: 'app-shop-card',
+  standalone: true,
+  imports: [CommonModule, BaseCard],
+  templateUrl: './shop-card.html',
+  styleUrl: './shop-card.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class ShopCard {
+
+  shop = input.required<Shop>()
+  generate = output<Shop>();
+  add = output<Shop>();
+  shopImage = computed(() =>
+    this.shop().logo?.url
+    || this.shop()?.photos?.[0]?.url
+    || PLACEHOLDER_URL
+  )
+
+  onGenerate(): void {
+    this.generate.emit(this.shop());
+  }
+
+  onAdd(): void {
+    this.add.emit(this.shop());
+  }
+}
