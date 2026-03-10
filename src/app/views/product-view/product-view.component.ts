@@ -1,8 +1,10 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SearchBar} from '../../components/inputs/search-bar/search-bar';
 import {DropDownComponent, DropDownOption} from '../../components/inputs/drop-down/drop-down';
 import {ProductCard, SimpleProduct} from '../../components/widgets/product-card/product-card';
+import {ProductApiService} from '../../core/http/product-api.service';
+import {ProductFilters} from '../../models/product.model';
 import {logger} from '../../../pino';
 
 @Component({
@@ -13,44 +15,16 @@ import {logger} from '../../../pino';
   styleUrl: './product-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProductViewComponent {
+export class ProductViewComponent implements OnInit {
+  private readonly productApi = inject(ProductApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   searchQuery = '';
   selectedTagId?: string;
   selectedCategoryId?: string;
+  loading = true;
 
-  // 5 produits en dur pour l'affichage
-  products: SimpleProduct[] = [
-    {
-      id: 'prod-1',
-      label: 'MacBook Pro 16"',
-      imageUrl: 'https://picsum.photos/seed/macbook/300/200',
-      price: '2 499,00 €'
-    },
-    {
-      id: 'prod-2',
-      label: 'iPhone 15 Pro',
-      imageUrl: 'https://picsum.photos/seed/iphone/300/200',
-      price: '1 229,00 €'
-    },
-    {
-      id: 'prod-3',
-      label: 'AirPods Pro',
-      imageUrl: 'https://picsum.photos/seed/airpods/300/200',
-      price: '279,00 €'
-    },
-    {
-      id: 'prod-4',
-      label: 'iPad Air',
-      imageUrl: 'https://picsum.photos/seed/ipad/300/200',
-      price: '699,00 €'
-    },
-    {
-      id: 'prod-5',
-      label: 'Apple Watch Series 9',
-      imageUrl: 'https://picsum.photos/seed/watch/300/200',
-      price: '449,00 €'
-    }
-  ];
+  products: SimpleProduct[] = [];
 
   categoryOptions: DropDownOption[] = [
     {key: '', value: 'Toutes les catégories'},
@@ -70,20 +44,58 @@ export class ProductViewComponent {
     {key: 'tag-5', value: 'Écologique'}
   ];
 
+  ngOnInit(): void {
+    this.loadProducts();
+  }
+
+  private loadProducts(): void {
+    logger.log('ProductView - loadProducts() démarré');
+    this.loading = true;
+
+    const filters: ProductFilters = {
+      page: 0,
+      size: 20,
+      q: this.searchQuery || undefined,
+      sort: ['rank'],
+      categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
+      tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
+    };
+
+    this.productApi.search(filters).subscribe({
+      next: (result) => {
+        this.products = result.content.map(product => ({
+          id: product.id,
+          label: product.label,
+          imageUrl: product.images[0]?.url || '',
+          price: product.price ? `${product.price.toFixed(2)} €` : undefined
+        }));
+        this.loading = false;
+        this.cdr.markForCheck();
+        logger.log(`ProductView - ${this.products.length} produits chargés`);
+      },
+      error: (err: any) => {
+        console.error('Erreur chargement produits:', err);
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   onSearchUpdate(searchTerm: string): void {
     this.searchQuery = searchTerm;
     logger.log(`Recherche produit : ${searchTerm}`);
+    this.loadProducts();
   }
 
   onCategorySelect(categoryId: string | number): void {
     logger.log(`Catégorie sélectionnée : ${categoryId}`);
     this.selectedCategoryId = categoryId ? categoryId.toString() : undefined;
-    // TODO: Recharger les produits avec le filtre catégorie
+    this.loadProducts();
   }
 
   onTagSelect(tagId: string | number): void {
     logger.log(`Tag sélectionné : ${tagId}`);
     this.selectedTagId = tagId ? tagId.toString() : undefined;
-    // TODO: Recharger les produits avec le filtre tag
+    this.loadProducts();
   }
 }

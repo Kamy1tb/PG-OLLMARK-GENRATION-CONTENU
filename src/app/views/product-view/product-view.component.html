@@ -15,9 +15,15 @@
     </app-drop-down>
   </div>
 
-  <div class="products-grid">
-    @for (product of products; track product.id) {
-      <app-product-card [product]="product"></app-product-card>
-    }
-  </div>
+  @if (loading) {
+    <p class="loading-text">Chargement des produits...</p>
+  } @else if (products.length === 0) {
+    <p class="empty-text">Aucun produit trouvé.</p>
+  } @else {
+    <div class="products-grid">
+      @for (product of products; track product.id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  }
 </div>
