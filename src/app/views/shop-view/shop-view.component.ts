@@ -1,16 +1,15 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
-import {SearchBar} from '../../components/inputs/search-bar/search-bar';
-import {DropDownComponent, DropDownOption} from '../../components/inputs/drop-down/drop-down';
 import {ShopApiService} from '../../core/http/shop-api.service';
-import {ShopCard} from '../../components/widgets/shop-card/shop-card';
+import {ShopCard} from '../../components/specific/shop-card/shop-card';
 import {Shop, ShopFilters} from '../../models/shop.model';
-import {ShopFieldSelector} from '../../components/modals/shop-field-selector/shop-field-selector';
+import {ShopFieldSelector} from '../../components/specific/shop-field-selector/shop-field-selector';
 import {ShopSelectionService} from '../../services/shop-selection/shop-selection.service';
-
 import {ShopSelectionStore} from '../../stores/shop-selection.store';
 import {logger} from '../../../pino';
+import {SearchBar} from '../../components/shared/src/inputs/search-bar/search-bar';
+import {DropDownComponent, DropDownOption} from '../../components/shared/src/inputs/drop-down/drop-down';
 
 
 @Component({
