@@ -1,0 +1,22 @@
+.action-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.action-btn:hover {
+  background: var(--button-ghost-hover);
+}
+
+.action-btn img {
+  width: 20px;
+  height: 20px;
+}
