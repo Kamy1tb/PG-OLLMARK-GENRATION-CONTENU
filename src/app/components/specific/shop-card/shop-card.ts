@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, input, output} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {Shop} from '../../../models/shop.model';
-import {BaseCard, PLACEHOLDER_URL} from '../base-card/base-card';
+import {BaseCard, PLACEHOLDER_URL} from '../../shared/src/widgets/base-card/base-card';
 
 @Component({
   selector: 'app-shop-card',

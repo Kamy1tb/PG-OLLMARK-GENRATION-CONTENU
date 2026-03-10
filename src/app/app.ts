@@ -1,8 +1,8 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {NavbarComponent} from './components/containers/navbar/navbar';
-import {Tab} from './components/inputs/tab/tab';
 import {Router, RouterOutlet} from '@angular/router';
-import {ToastComponent} from './components/widgets/toast/toast.component';
+import {ToastComponent} from './components/specific/toast/toast.component';
+import {NavbarComponent} from './components/shared/src/containers/navbar/navbar';
+import {Tab} from './components/shared/src/inputs/tab/tab';
 
 @Component({
   selector: 'app-root',

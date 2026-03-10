@@ -1,16 +1,15 @@
 import {Component, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {CustomCheckbox} from '../../components/inputs/custom-checkbox/custom-checkbox';
 import {ImportedShopEntry, ShopSelectionStore} from '../../stores/shop-selection.store';
 import {SHOP_ATTRIBUTE_LABELS, ShopAttribute} from '../../models/shop-attribute.model';
 import {PENPOT_SERVICE} from '../../core/penpot/penpot.service';
 import {Shop} from '../../models/shop.model';
 import {ToastService} from '../../services/toast/toast.service';
-import {Card} from '../../components/containers/card/card';
-import {Button} from '../../components/inputs/button/button';
-import {ButtonType} from '../../models/ButtonType';
-import {ShopFieldSelector} from '../../components/modals/shop-field-selector/shop-field-selector';
+import {ShopFieldSelector} from '../../components/specific/shop-field-selector/shop-field-selector';
 import {logger} from '../../../pino';
+import {CustomCheckbox} from '../../components/shared/src/inputs/custom-checkbox/custom-checkbox';
+import {Card} from '../../components/shared/src/containers/card/card';
+import {Button, ButtonType} from '../../components/shared/src/inputs/button/button';
 
 @Component({
   selector: 'app-selected-view',
