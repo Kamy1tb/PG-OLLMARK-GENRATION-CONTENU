@@ -17,8 +17,8 @@ export class ShopCard {
   generate = output<Shop>();
   add = output<Shop>();
   shopImage = computed(() =>
-    this.shop().logo?.url
-    || this.shop()?.photos?.[0]?.url
+    this.shop().logo?.thumb
+    || this.shop()?.photos?.[0]?.thumb
     || PLACEHOLDER_URL
   )
 

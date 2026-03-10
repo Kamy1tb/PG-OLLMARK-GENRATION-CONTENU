@@ -35,7 +35,7 @@ export class ShopFieldSelector implements OnInit {
   readonly attributeLabels = SHOP_ATTRIBUTE_LABELS;
 
   get photoItems(): CarouselItem[] {
-    return this.shop().photos.map((p) => ({id: p.id, imageUrl: p.url}));
+    return this.shop().photos.map((p) => ({id: p.id, imageUrl: p.thumb}));
   }
 
   getSubtitle(attribute: ShopAttribute): string {
