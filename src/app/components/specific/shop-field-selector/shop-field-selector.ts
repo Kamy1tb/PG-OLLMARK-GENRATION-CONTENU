@@ -1,16 +1,15 @@
 import {Component, input, output, inject, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {CustomCheckbox} from '../../inputs/custom-checkbox/custom-checkbox';
-import {Carousel, CarouselItem} from '../../widgets/carousel/carousel';
+import {Carousel, CarouselItem} from '../carousel/carousel';
 import {Shop} from '../../../models/shop.model';
 import {ContentSelectionStore} from '../../../stores/content-selection.store';
 import {ShopSelectionService} from '../../../services/shop-selection/shop-selection.service';
 import {SHOP_ATTRIBUTE_LABELS, SHOP_ATTRIBUTES, ShopAttribute} from '../../../models/shop-attribute.model';
 import { PENPOT_SERVICE } from '../../../core/penpot/penpot.service';
 import { ShopSelectionStore } from '../../../stores/shop-selection.store';
-import {Button} from '../../inputs/button/button';
-import {ButtonType} from '../../../models/ButtonType';
-import {Popin} from '../../containers/popin/popin';
+import {CustomCheckbox} from '../../shared/src/inputs/custom-checkbox/custom-checkbox';
+import {Button, ButtonType} from '../../shared/src/inputs/button/button';
+import {Popin} from '../../shared/src/containers/popin/popin';
 export type SelectorMode = 'select' | 'quick';
 
 @Component({

@@ -1,12 +1,12 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
-import {SearchBar} from '../../components/inputs/search-bar/search-bar';
-import {DropDownComponent, DropDownOption} from '../../components/inputs/drop-down/drop-down';
-import {ProductCard, SimpleProduct} from '../../components/widgets/product-card/product-card';
+import {ProductCard, SimpleProduct} from '../../components/specific/product-card/product-card';
 import {ProductApiService} from '../../core/http/product-api.service';
 import {ProductFilters} from '../../models/product.model';
 import {logger} from '../../../pino';
+import {SearchBar} from '../../components/shared/src/inputs/search-bar/search-bar';
+import {DropDownComponent, DropDownOption} from '../../components/shared/src/inputs/drop-down/drop-down';
 
 @Component({
   selector: 'app-product-view',
@@ -28,7 +28,7 @@ export class ProductViewComponent implements OnInit {
 
   products: SimpleProduct[] = [];
   productRows: SimpleProduct[][] = [];
-  
+
   currentPage = 1;
   pageSize = 20;
   hasMore = true;
