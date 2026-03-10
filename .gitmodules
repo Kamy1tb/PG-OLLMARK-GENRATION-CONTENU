@@ -1,3 +1,3 @@
 [submodule "src/app/components/shared"]
-	path = src/app/components/shared
-	url = git@gitlab-dpt-info-sciences.univ-rouen.fr:m2gil/ollmark/ollmark-microservices/ollmark-plugins/ollmark-components.git
+    path = src/app/components/shared
+    url = https://gitlab-dpt-info-sciences.univ-rouen.fr/m2gil/ollmark/.../ollmark-components.git
