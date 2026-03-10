@@ -9,9 +9,12 @@
     "logLevel": "info"
   },
   "/product-api": {
-    "target": "https://api.ollca.com",
+    "target": "https://api.ollca.com/product-api",
     "secure": false,
     "changeOrigin": true,
+    "pathRewrite": {
+      "^/product-api": ""
+    },
     "logLevel": "info"
   },
   "/discount-api": {
