@@ -17,13 +17,24 @@
 
   @if (loading) {
     <p class="loading-text">Chargement des produits...</p>
-  } @else if (products.length === 0) {
+  } @else if (productRows.length === 0) {
     <p class="empty-text">Aucun produit trouvé.</p>
   } @else {
-    <div class="products-grid">
-      @for (product of products; track product.id) {
-        <app-product-card [product]="product"></app-product-card>
+    <cdk-virtual-scroll-viewport
+      [itemSize]="rowHeight"
+      class="products-viewport"
+      (scrolledIndexChange)="onVirtualScroll($event)">
+      <div *cdkVirtualFor="let row of productRows; trackBy: trackRow" class="product-row">
+        @for (product of row; track product.id) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+      @if (loadingMore) {
+        <div class="loading-more">
+          <div class="spinner"></div>
+          <span>Chargement...</span>
+        </div>
       }
-    </div>
+    </cdk-virtual-scroll-viewport>
   }
 </div>

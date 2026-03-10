@@ -30,7 +30,7 @@ export class ProductApiService {
     logger.log(`ProductAPI - Recherche avec filtres : ${JSON.stringify(filters)}`);
     
     let params = new HttpParams()
-      .set('page', (filters.page + 1).toString())
+      .set('page', filters.page.toString())
       .set('size', filters.size.toString())
       .set('statusFilter', 'ACTIVE');
 
@@ -63,7 +63,7 @@ export class ProductApiService {
         totalElements: response.totalElements || 0,
         totalPages: response.totalPages || 0,
         size: response.size,
-        number: Math.max(0, (response.number || 1) - 1),
+        number: (response.number || 0) + 1,
         last: response.last ?? true
       }))
     );

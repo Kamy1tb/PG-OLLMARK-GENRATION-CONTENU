@@ -6,6 +6,7 @@ import { Product, ProductImage } from '../../models/product.model';
 interface ImageDto {
   id: string;
   url: string;
+  rank?: number;
 }
 
 export interface ProductReadingDto {
@@ -14,7 +15,7 @@ export interface ProductReadingDto {
   description?: string;
   price?: number;
   strikethroughPrice?: number;
-  images?: ImageDto[];
+  photos?: ImageDto[];
   active?: boolean;
   reference?: string;
   vat?: number;
@@ -31,7 +32,7 @@ export class ProductMapper {
       description: dto.description ?? null,
       price: dto.price ?? null,
       strikethroughPrice: dto.strikethroughPrice ?? null,
-      images: (dto.images ?? []).map(mapImage),
+      images: (dto.photos ?? []).map(mapImage),
       active: dto.active ?? true,
       reference: dto.reference ?? null,
       vat: dto.vat ?? null
