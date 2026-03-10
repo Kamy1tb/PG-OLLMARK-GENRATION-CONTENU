@@ -82,7 +82,7 @@ export class SelectedView {
 
 
       entry.selectedPhotos.forEach(photo => {
-        this.penpotService.createImage(photo.url);
+        this.penpotService.createImage(photo.url!);
       });
     });
 
