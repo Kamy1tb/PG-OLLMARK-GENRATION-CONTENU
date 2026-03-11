@@ -14,6 +14,10 @@ export interface ProductImage {
   id: string;
   url: string;
 }
+export interface Category {
+  id: string;
+  label: string;
+}
 
 export interface ProductFilters {
   q?: string;

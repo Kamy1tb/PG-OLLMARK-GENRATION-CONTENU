@@ -15,7 +15,7 @@ function createMockProduct(overrides: Partial<Product> = {}): Product {
     id: '1',
     label: 'Produit Test',
     description: 'Description du produit',
-    price: 10.50,
+    price: 10.5,
     strikethroughPrice: null,
     images: defaultImages,
     active: true,
@@ -29,7 +29,7 @@ describe('ProductViewComponent', () => {
   let mockProductApiService: jasmine.SpyObj<ProductApiService>;
   const mockProducts: Product[] = [
     createMockProduct({ id: '1', label: 'Produit 1', price: 15.99 }),
-    createMockProduct({ id: '2', label: 'Produit 2', price: 25.50 })
+    createMockProduct({ id: '2', label: 'Produit 2', price: 25.5 })
   ];
 
   const mockPaginatedResponse: Paginated<Product> = {
@@ -42,9 +42,12 @@ describe('ProductViewComponent', () => {
   };
 
   beforeEach(async () => {
-    mockProductApiService = jasmine.createSpyObj('ProductApiService', ['search']);
+    mockProductApiService = jasmine.createSpyObj('ProductApiService', ['search','getGlobalCategories']);
     mockProductApiService.search.and.returnValue(of(mockPaginatedResponse));
-
+    mockProductApiService.getGlobalCategories.and.returnValue(of([
+      { id: 'cat1', label: 'Boulangerie' },
+      { id: 'cat2', label: 'Boucherie' }
+    ]));
     await TestBed.configureTestingModule({
       imports: [ProductViewComponent],
       providers: [
@@ -283,6 +286,51 @@ describe('ProductViewComponent', () => {
 
       expect(fixture.componentInstance.products.length).toBe(4);
       expect(fixture.componentInstance.productRows.length).toBe(2);
+    }));
+  });
+describe('Category filtering and Sorting', () => {
+    
+    it('should load global categories on init', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges(); 
+      tick();
+
+      expect(mockProductApiService.getGlobalCategories).toHaveBeenCalledWith(1, 100);
+      expect(fixture.componentInstance.categoryOptions.length).toBe(3);
+    }));
+
+    it('should apply category filter and sort by "-createdAt"', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+      mockProductApiService.search.calls.reset(); 
+
+      fixture.componentInstance.onCategorySelect('cat1');
+      tick();
+
+      expect(fixture.componentInstance.selectedCategoryId).toBe('cat1');
+      expect(fixture.componentInstance.currentPage).toBe(1);
+      
+      const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
+      expect(callArgs.categoryIds).toEqual(['cat1']);
+      expect(callArgs.sort).toEqual(['-createdAt']);
+    }));
+
+    it('should reset filter and sorting if no category is selected', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.componentInstance.selectedCategoryId = 'cat1'; 
+      fixture.detectChanges();
+      tick();
+      mockProductApiService.search.calls.reset();
+
+      fixture.componentInstance.onCategorySelect('');
+      tick();
+
+      expect(fixture.componentInstance.selectedCategoryId).toBeUndefined();
+      
+      const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
+      expect(callArgs.categoryIds).toBeUndefined();
+      expect(callArgs.sort).toEqual(['-rank']);
     }));
   });
 });
