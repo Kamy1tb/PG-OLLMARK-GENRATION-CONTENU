@@ -34,17 +34,22 @@ describe('ProductFieldSelector', () => {
   };
 
   beforeEach(async () => {
-    // Création des spies pour les stores et services
+    
     mockContentStore = jasmine.createSpyObj('ProductContentSelectionStore', [
       'isAttributeSelected',
       'isPhotoSelected',
       'toggleAttribute',
       'togglePhoto',
-      'clearSelection'
+      'clearSelection',
+      'selectedAttributes', 
+      'selectedPhotoIds'
     ]);
-    // Configuration par défaut du mock store
+    
+    
     mockContentStore.isAttributeSelected.and.returnValue(false);
     mockContentStore.isPhotoSelected.and.returnValue(false);
+    mockContentStore.selectedAttributes.and.returnValue(new Set());
+    mockContentStore.selectedPhotoIds.and.returnValue(new Set());
 
     mockSelectionService = jasmine.createSpyObj('ProductSelectionService', [
       'quickImport',
@@ -78,12 +83,12 @@ describe('ProductFieldSelector', () => {
 
   describe('ngOnInit', () => {
     it('should clear selection initially', () => {
-      fixture.detectChanges(); // Déclenche ngOnInit
+      fixture.detectChanges(); 
       expect(mockContentStore.clearSelection).toHaveBeenCalled();
     });
 
     it('should pre-select attributes and photos if product already exists in store', () => {
-      // On simule que le produit est déjà dans le panier "Sélectionnés"
+      
       mockProductStore.entries.set([{
         product: mockProduct,
         selectedAttributes: ['label', 'price'],

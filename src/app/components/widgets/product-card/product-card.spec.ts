@@ -7,7 +7,6 @@ describe('ProductCard', () => {
   let component: ProductCard;
   let fixture: ComponentFixture<ProductCard>;
 
-  // Création d'un faux produit complet pour nos tests
   const mockProduct: Product = {
     id: 'prod-123',
     label: 'Produit Test',
@@ -25,13 +24,13 @@ describe('ProductCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProductCard] // Import du composant standalone
+      imports: [ProductCard] 
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductCard);
     component = fixture.componentInstance;
     
-    // Initialisation obligatoire de l'input required() AVANT detectChanges()
+    
     fixture.componentRef.setInput('product', mockProduct);
     fixture.detectChanges();
   });
@@ -42,7 +41,7 @@ describe('ProductCard', () => {
 
   describe('Computed: imageUrl', () => {
     it('should return the first image URL if the product has images', () => {
-      // Les computed() sont des signals, on les lit en les appelant comme des fonctions ()
+     
       expect(component.imageUrl()).toBe('https://example.com/image.jpg');
     });
 
@@ -55,7 +54,6 @@ describe('ProductCard', () => {
     });
 
     it('should return PLACEHOLDER_URL if the product has no images property', () => {
-      // On utilise ProductImage[] ici, ce qui valide l'import et supprime le 'any'
       fixture.componentRef.setInput('product', { ...mockProduct, images: null as unknown as ProductImage[] });
       fixture.detectChanges();
       
@@ -78,7 +76,7 @@ describe('ProductCard', () => {
 
   describe('Outputs (Events)', () => {
     it('should emit the product when onGenerate() is called', () => {
-      // On espionne l'émission du nouvel output() d'Angular
+      
       spyOn(component.generate, 'emit');
       
       component.onGenerate();

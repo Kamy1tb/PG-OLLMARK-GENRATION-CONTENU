@@ -129,7 +129,7 @@ describe('ProductSelectionStore', () => {
 
     it('should select all product photos if none are currently selected', () => {
       store.togglePhotos('prod-2');
-      // mockProduct2 a 2 images par défaut
+      
       expect(store.entries()[1].selectedPhotos.length).toBe(2);
       expect(store.entries()[1].selectedPhotos).toEqual([mockImage1, mockImage2]);
     });

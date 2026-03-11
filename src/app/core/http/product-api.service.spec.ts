@@ -60,7 +60,7 @@ describe('ProductApiService', () => {
         expect(result.content.length).toBe(1);
         expect(result.content[0].label).toBe('Produit Test');
         expect(result.content[0].images.length).toBe(1);
-        expect(result.number).toBe(1); // Should be incremented by 1
+        expect(result.number).toBe(1); 
       });
 
       const req = httpMock.expectOne(r =>

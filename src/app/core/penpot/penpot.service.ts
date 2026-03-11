@@ -61,7 +61,7 @@ export function penpotServiceFactory(): IPenpotService {
     if (isInsidePenpot) {
       window.parent.postMessage(msg, '*');
     } else {
-      // Mode développement local hors de Penpot
+      
       logger.info([`%c[Simulation Penpot]`, `color: #6366f1; font-weight: bold`,msg]);
     }
   };

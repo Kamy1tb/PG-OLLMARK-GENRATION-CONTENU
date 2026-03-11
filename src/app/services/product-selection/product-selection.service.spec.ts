@@ -9,12 +9,12 @@ import { ProductAttribute } from '../../models/product-attribute.model';
 describe('ProductSelectionService', () => {
   let service: ProductSelectionService;
   
-  // Création des mocks (bouchons) pour les dépendances injectées
+  
   let contentStoreSpy: jasmine.SpyObj<ProductContentSelectionStore>;
   let productStoreSpy: jasmine.SpyObj<ProductSelectionStore>;
   let toastServiceSpy: jasmine.SpyObj<ToastService>;
 
-  // Objet Produit factice (Mock)
+  
   const mockProduct: Product = {
     id: 'prod-1',
     label: 'Produit Test',
