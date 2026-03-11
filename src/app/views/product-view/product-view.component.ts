@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {ProductCard, SimpleProduct} from '../../components/specific/product-card/product-card';
@@ -22,7 +22,7 @@ export class ProductViewComponent implements OnInit {
 
   searchQuery = '';
   selectedTagId?: string;
-  selectedCategoryId?: string;
+  selectedCategoryId = signal<string | undefined>(undefined);
   loading = true;
   loadingMore = false;
 
@@ -55,7 +55,7 @@ export class ProductViewComponent implements OnInit {
     this.loadProducts();
   }
   private loadCategories(): void {
-    this.productApi.getGlobalCategories(1, 100).subscribe({  
+    this.productApi.getGlobalCategories(1, 1000).subscribe({  
     next: (categories) => {
         const apiOptions: DropDownOption[] = categories.map(cat => ({
           key: cat.id,
@@ -104,14 +104,15 @@ export class ProductViewComponent implements OnInit {
     this.loading = true;
     this.currentPage = 1;
     this.hasMore = true;
-    const sortField = this.selectedCategoryId ? ['-createdAt'] : ['-rank'];
+    const currentCategoryId = this.selectedCategoryId();
+    const sortField = currentCategoryId ? ['-createdAt'] : ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
       size: this.pageSize,
       q: this.searchQuery || undefined,
       sort: sortField,
-      categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
+      categoryIds: currentCategoryId ? [currentCategoryId] : undefined,
       tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
     };
 
@@ -142,14 +143,15 @@ export class ProductViewComponent implements OnInit {
 
     this.loadingMore = true;
     this.currentPage++;
-    const sortField = this.selectedCategoryId ? ['-createdAt'] : ['-rank'];
+   const currentCategoryId = this.selectedCategoryId();
+    const sortField = currentCategoryId ? ['-createdAt'] : ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
       size: this.pageSize,
       q: this.searchQuery || undefined,
       sort: sortField,
-      categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
+      categoryIds: currentCategoryId ? [currentCategoryId] : undefined,
       tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
     };
 
@@ -184,7 +186,7 @@ export class ProductViewComponent implements OnInit {
 
   onCategorySelect(categoryId: string | number): void {
     logger.log(`Catégorie sélectionnée : ${categoryId}`);
-    this.selectedCategoryId = categoryId ? categoryId.toString() : undefined;
+    this.selectedCategoryId.set(categoryId ? categoryId.toString() : undefined);
     this.loadProducts();
   }
 

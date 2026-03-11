@@ -308,7 +308,7 @@ describe('Category filtering and Sorting', () => {
       fixture.componentInstance.onCategorySelect('cat1');
       tick();
 
-      expect(fixture.componentInstance.selectedCategoryId).toBe('cat1');
+      expect(fixture.componentInstance.selectedCategoryId()).toBe('cat1');
       expect(fixture.componentInstance.currentPage).toBe(1);
       
       const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
@@ -318,7 +318,7 @@ describe('Category filtering and Sorting', () => {
 
     it('should reset filter and sorting if no category is selected', fakeAsync(() => {
       const fixture = TestBed.createComponent(ProductViewComponent);
-      fixture.componentInstance.selectedCategoryId = 'cat1'; 
+      fixture.componentInstance.selectedCategoryId.set('cat1');
       fixture.detectChanges();
       tick();
       mockProductApiService.search.calls.reset();
@@ -326,7 +326,7 @@ describe('Category filtering and Sorting', () => {
       fixture.componentInstance.onCategorySelect('');
       tick();
 
-      expect(fixture.componentInstance.selectedCategoryId).toBeUndefined();
+      expect(fixture.componentInstance.selectedCategoryId()).toBeUndefined();
       
       const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
       expect(callArgs.categoryIds).toBeUndefined();
