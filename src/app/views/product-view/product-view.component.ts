@@ -35,17 +35,10 @@ export class ProductViewComponent implements OnInit {
 
   private lastScrollTime = 0;
   private readonly scrollThrottleMs = 100;
-
-  // Height of each row (product-card height + gap)
   readonly rowHeight = 156;
 
   categoryOptions: DropDownOption[] = [
-    {key: '', value: 'Toutes les catégories'},
-    {key: 'cat-1', value: 'Électronique'},
-    {key: 'cat-2', value: 'Mode'},
-    {key: 'cat-3', value: 'Maison'},
-    {key: 'cat-4', value: 'Livres'},
-    {key: 'cat-5', value: 'Jouets'}
+    {key: '', value: 'Toutes les catégories'}
   ];
 
   tagOptions: DropDownOption[] = [
@@ -58,10 +51,29 @@ export class ProductViewComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.loadCategories();
     this.loadProducts();
   }
+  private loadCategories(): void {
+    this.productApi.getGlobalCategories(1, 100).subscribe({  
+    next: (categories) => {
+        const apiOptions: DropDownOption[] = categories.map(cat => ({
+          key: cat.id,
+          value: cat.label
+        }));
 
-  /** Groups products into rows of 2 for the virtual scroll grid */
+        this.categoryOptions = [
+          {key: '', value: 'Toutes les catégories'},
+          ...apiOptions
+        ];
+        
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des catégories :', err);
+      }
+    });
+  }
   private groupIntoRows(products: SimpleProduct[]): SimpleProduct[][] {
     const rows: SimpleProduct[][] = [];
     for (let i = 0; i < products.length; i += 2) {
@@ -70,12 +82,10 @@ export class ProductViewComponent implements OnInit {
     return rows;
   }
 
-  /** TrackBy function for virtual scroll rows */
   trackRow(index: number, row: SimpleProduct[]): string {
     return row.map(p => p.id).join('-');
   }
 
-  /** Called when virtual scroll index changes - triggers load more near the end */
   onVirtualScroll(index: number): void {
     const now = Date.now();
     if (now - this.lastScrollTime < this.scrollThrottleMs) return;
@@ -83,7 +93,6 @@ export class ProductViewComponent implements OnInit {
 
     if (this.loadingMore || !this.hasMore) return;
 
-    // Load more when we're within 3 rows of the end
     const visibleRows = 6;
     if (index + visibleRows >= this.productRows.length - 2) {
       this.loadMore();
@@ -95,12 +104,13 @@ export class ProductViewComponent implements OnInit {
     this.loading = true;
     this.currentPage = 1;
     this.hasMore = true;
+    const sortField = this.selectedCategoryId ? ['-createdAt'] : ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
       size: this.pageSize,
       q: this.searchQuery || undefined,
-      sort: ['-rank'],
+      sort: sortField,
       categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
       tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
     };
@@ -132,12 +142,13 @@ export class ProductViewComponent implements OnInit {
 
     this.loadingMore = true;
     this.currentPage++;
+    const sortField = this.selectedCategoryId ? ['-createdAt'] : ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
       size: this.pageSize,
       q: this.searchQuery || undefined,
-      sort: ['-rank'],
+      sort: sortField,
       categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
       tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
     };

@@ -1,10 +1,15 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {map, Observable} from 'rxjs';
+import {map, Observable, tap} from 'rxjs';
 import {Product, ProductFilters} from '../../models/product.model';
 import {Paginated} from '../../models/pagination.model';
 import {mapProductFromDto, ProductReadingDto} from './product.mapper';
 import {logger} from '../../../pino';
+export interface CategoryDto {
+  id: string;
+  label: string;
+  [key: string]: unknown;
+}
 
 interface PaginatedApiResponse<T> {
   content: T[];
@@ -38,8 +43,8 @@ export class ProductApiService {
       params = params.set('q', filters.q);
     }
 
-    if (filters.categoryIds?.length) {
-      params = params.set('categoryIds', filters.categoryIds.join(','));
+    if (filters.categoryIds && filters.categoryIds.length > 0) {
+      params = params.set('category', filters.categoryIds[0]);
     }
 
     if (filters.catalogIds?.length) {
@@ -66,6 +71,30 @@ export class ProductApiService {
         number: (response.number || 0) + 1,
         last: response.last ?? true
       }))
+    );
+  }
+getAllCategories(shopId: string): Observable<CategoryDto[]> {
+    return this.http.get<unknown>(`${this.baseUrl}/public/category/shop/${shopId}`).pipe(
+      map(response => {
+        if (Array.isArray(response)) {
+          return response as CategoryDto[];
+        }
+        const paginated = response as PaginatedApiResponse<CategoryDto>; 
+        if (paginated && paginated.content) {
+          return paginated.content;
+        }
+        return [];
+      })
+    );
+  }
+  getGlobalCategories(page = 1, size = 50): Observable<CategoryDto[]> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/public/category`, { params }).pipe(
+      map(response => response.content || []),
+      tap(cats => logger.log(`ProductAPI - ${cats.length} catégories globales récupérées`))
     );
   }
 }

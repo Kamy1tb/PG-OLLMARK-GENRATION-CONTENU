@@ -14,7 +14,7 @@ describe('ProductApiService', () => {
         id: '1',
         label: 'Produit Test',
         description: 'Description du produit',
-        price: 10.50,
+        price: 10.5,
         strikethroughPrice: null,
         photos: [
           { id: 'img1', url: 'https://example.com/product.jpg', rank: 0 }
@@ -85,14 +85,14 @@ describe('ProductApiService', () => {
       req.flush(mockApiResponse);
     });
 
-    it('should search products with categoryIds filter', () => {
-      const filters = { ...createDefaultProductFilters(), page: 1, categoryIds: ['cat1', 'cat2'], sort: ['-rank'] };
+    it('should search products with category filter', () => {
+      const filters = { ...createDefaultProductFilters(), page: 1, categoryIds: ['cat1'], sort: ['-rank'] };
 
       service.search(filters).subscribe();
 
       const req = httpMock.expectOne(r =>
         r.url === '/product-api/v2/public/product/search' &&
-        r.params.get('categoryIds') === 'cat1,cat2'
+        r.params.get('category') === 'cat1'
       );
       req.flush(mockApiResponse);
     });
@@ -129,8 +129,7 @@ describe('ProductApiService', () => {
       const req = httpMock.expectOne(r => {
         const sortParams = r.params.getAll('sort');
         return r.url === '/product-api/v2/public/product/search' &&
-          sortParams !== null &&
-          sortParams.includes('-rank');
+          (sortParams?.includes('-rank') ?? false);
       });
       req.flush(mockApiResponse);
     });
@@ -151,7 +150,7 @@ describe('ProductApiService', () => {
         const sortParams = r.params.getAll('sort');
         return r.url === '/product-api/v2/public/product/search' &&
           r.params.get('q') === 'fromage' &&
-          r.params.get('categoryIds') === 'cat1' &&
+          r.params.get('category') === 'cat1' &&
           r.params.get('tagIds') === 'tag1' &&
           (sortParams?.includes('-rank') ?? false);
       });
