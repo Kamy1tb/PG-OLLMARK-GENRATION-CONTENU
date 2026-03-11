@@ -7,11 +7,14 @@ import {ProductFilters} from '../../models/product.model';
 import {logger} from '../../../pino';
 import {SearchBar} from '../../components/shared/src/inputs/search-bar/search-bar';
 import {DropDownComponent, DropDownOption} from '../../components/shared/src/inputs/drop-down/drop-down';
+import {ShopSelectorComponent, SelectedShopInfo} from '../../components/specific/shop-selector/shop-selector';
+import {ShopSelectionPopin} from '../../components/specific/shop-selection-popin/shop-selection-popin';
+import {Shop} from '../../models/shop.model';
 
 @Component({
   selector: 'app-product-view',
   standalone: true,
-  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard],
+  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard, ShopSelectorComponent, ShopSelectionPopin],
   templateUrl: './product-view.component.html',
   styleUrl: './product-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -19,6 +22,9 @@ import {DropDownComponent, DropDownOption} from '../../components/shared/src/inp
 export class ProductViewComponent implements OnInit {
   private readonly productApi = inject(ProductApiService);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  selectedShop: SelectedShopInfo | null = null;
+  showShopSelectionModal = false;
 
   searchQuery = '';
   selectedTagId?: string;
@@ -181,5 +187,27 @@ export class ProductViewComponent implements OnInit {
     logger.log(`Tag sélectionné : ${tagId}`);
     this.selectedTagId = tagId ? tagId.toString() : undefined;
     this.loadProducts();
+  }
+
+  onShopChoose(): void {
+    logger.log('Clic sur le bouton Choisir une boutique');
+    this.showShopSelectionModal = true;
+    this.cdr.markForCheck();
+  }
+
+  onShopSelected(shop: Shop): void {
+    logger.log(`Boutique sélectionnée : ${shop.label}`);
+    this.selectedShop = {
+      id: shop.id,
+      label: shop.label,
+      logoUrl: shop.logo?.thumb || shop.photos?.[0]?.thumb || null
+    };
+    this.showShopSelectionModal = false;
+    this.cdr.markForCheck();
+  }
+
+  onShopSelectionClose(): void {
+    this.showShopSelectionModal = false;
+    this.cdr.markForCheck();
   }
 }
