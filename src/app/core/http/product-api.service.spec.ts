@@ -284,4 +284,179 @@ describe('ProductApiService', () => {
       req.flush(mockApiResponse);
     });
   });
+
+  describe('getAllCategories', () => {
+    const mockCategories: any[] = [
+      { id: 'cat1', label: 'Catégorie 1' },
+      { id: 'cat2', label: 'Catégorie 2' }
+    ];
+
+    it('should get all categories from shop when response is an array', () => {
+      const shopId = 'shop123';
+
+      service.getAllCategories(shopId).subscribe(result => {
+        expect(result.length).toBe(2);
+        expect(result[0].id).toBe('cat1');
+        expect(result[0].label).toBe('Catégorie 1');
+        expect(result[1].id).toBe('cat2');
+        expect(result[1].label).toBe('Catégorie 2');
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category/shop/shop123'
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockCategories);
+    });
+
+    it('should extract categories from paginated response', () => {
+      const shopId = 'shop123';
+      const paginatedResponse = {
+        content: mockCategories,
+        totalElements: 2,
+        totalPages: 1,
+        size: 20,
+        number: 0,
+        last: true
+      };
+
+      service.getAllCategories(shopId).subscribe(result => {
+        expect(result.length).toBe(2);
+        expect(result).toEqual(mockCategories);
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category/shop/shop123'
+      );
+      req.flush(paginatedResponse);
+    });
+
+    it('should return empty array when response is null', () => {
+      const shopId = 'shop123';
+
+      service.getAllCategories(shopId).subscribe(result => {
+        expect(result).toEqual([]);
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category/shop/shop123'
+      );
+      req.flush(null);
+    });
+
+    it('should return empty array when paginated response has no content', () => {
+      const shopId = 'shop123';
+      const emptyPaginatedResponse = {
+        content: null,
+        totalElements: 0,
+        totalPages: 0,
+        size: 0,
+        number: 0,
+        last: true
+      };
+
+      service.getAllCategories(shopId).subscribe(result => {
+        expect(result).toEqual([]);
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category/shop/shop123'
+      );
+      req.flush(emptyPaginatedResponse);
+    });
+  });
+
+  describe('getGlobalCategories', () => {
+    const mockCategories: any[] = [
+      { id: 'global-cat1', label: 'Catégorie Globale 1' },
+      { id: 'global-cat2', label: 'Catégorie Globale 2' }
+    ];
+
+    it('should get global categories with default pagination', () => {
+      const paginatedResponse = {
+        content: mockCategories,
+        totalElements: 2,
+        totalPages: 1,
+        size: 50,
+        number: 0,
+        last: true
+      };
+
+      service.getGlobalCategories().subscribe(result => {
+        expect(result.length).toBe(2);
+        expect(result[0].id).toBe('global-cat1');
+        expect(result[0].label).toBe('Catégorie Globale 1');
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category' &&
+        r.params.get('page') === '1' &&
+        r.params.get('size') === '50'
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(paginatedResponse);
+    });
+
+    it('should get global categories with custom pagination', () => {
+      const paginatedResponse = {
+        content: [mockCategories[0]],
+        totalElements: 10,
+        totalPages: 2,
+        size: 5,
+        number: 1,
+        last: false
+      };
+
+      service.getGlobalCategories(2, 5).subscribe(result => {
+        expect(result.length).toBe(1);
+        expect(result[0].id).toBe('global-cat1');
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category' &&
+        r.params.get('page') === '2' &&
+        r.params.get('size') === '5'
+      );
+      req.flush(paginatedResponse);
+    });
+
+    it('should return empty array when content is null', () => {
+      const paginatedResponse = {
+        content: null,
+        totalElements: 0,
+        totalPages: 0,
+        size: 50,
+        number: 0,
+        last: true
+      };
+
+      service.getGlobalCategories().subscribe(result => {
+        expect(result).toEqual([]);
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category'
+      );
+      req.flush(paginatedResponse);
+    });
+
+    it('should return empty array when content is undefined', () => {
+      const paginatedResponse: any = {
+        totalElements: 0,
+        totalPages: 0,
+        size: 50,
+        number: 0,
+        last: true
+      };
+
+      service.getGlobalCategories().subscribe(result => {
+        expect(result).toEqual([]);
+      });
+
+      const req = httpMock.expectOne(r =>
+        r.url === '/product-api/v2/public/category'
+      );
+      req.flush(paginatedResponse);
+    });
+  });
 });

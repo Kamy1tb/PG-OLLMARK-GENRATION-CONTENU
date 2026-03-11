@@ -295,7 +295,7 @@ describe('Category filtering and Sorting', () => {
       fixture.detectChanges(); 
       tick();
 
-      expect(mockProductApiService.getGlobalCategories).toHaveBeenCalledWith(1, 100);
+      expect(mockProductApiService.getGlobalCategories).toHaveBeenCalledWith(1, 1000);
       expect(fixture.componentInstance.categoryOptions.length).toBe(3);
     }));
 
@@ -308,7 +308,7 @@ describe('Category filtering and Sorting', () => {
       fixture.componentInstance.onCategorySelect('cat1');
       tick();
 
-      expect(fixture.componentInstance.selectedCategoryId).toBe('cat1');
+      expect(fixture.componentInstance.selectedCategoryId()).toBe('cat1');
       expect(fixture.componentInstance.currentPage).toBe(1);
       
       const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
@@ -318,7 +318,7 @@ describe('Category filtering and Sorting', () => {
 
     it('should reset filter and sorting if no category is selected', fakeAsync(() => {
       const fixture = TestBed.createComponent(ProductViewComponent);
-      fixture.componentInstance.selectedCategoryId = 'cat1'; 
+      fixture.componentInstance.selectedCategoryId.set('cat1');
       fixture.detectChanges();
       tick();
       mockProductApiService.search.calls.reset();
@@ -326,11 +326,106 @@ describe('Category filtering and Sorting', () => {
       fixture.componentInstance.onCategorySelect('');
       tick();
 
-      expect(fixture.componentInstance.selectedCategoryId).toBeUndefined();
+      expect(fixture.componentInstance.selectedCategoryId()).toBeUndefined();
       
       const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
       expect(callArgs.categoryIds).toBeUndefined();
       expect(callArgs.sort).toEqual(['-rank']);
     }));
   });
+  it('should search products with both category filter and search query', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+      mockProductApiService.search.calls.reset(); 
+      fixture.componentInstance.onCategorySelect('cat1');
+      tick();
+      fixture.componentInstance.onSearchUpdate('pain');
+      tick();
+
+      expect(fixture.componentInstance.selectedCategoryId()).toBe('cat1');
+      expect(fixture.componentInstance.searchQuery).toBe('pain');
+      expect(fixture.componentInstance.currentPage).toBe(1);
+      
+      const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
+      expect(callArgs.categoryIds).toEqual(['cat1']);
+      expect(callArgs.q).toBe('pain');
+      expect(callArgs.sort).toEqual(['-createdAt']);
+    }));
+    describe('Combinaison de filtres et Gestion des erreurs', () => {
+    
+
+    it('should search products with both category filter and search query', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+      mockProductApiService.search.calls.reset(); 
+
+      fixture.componentInstance.onCategorySelect('cat1');
+      tick();
+
+  
+      fixture.componentInstance.onSearchUpdate('pain');
+      tick();
+
+  
+      const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
+      expect(callArgs.categoryIds).toEqual(['cat1']);
+      expect(callArgs.q).toBe('pain');
+      expect(callArgs.sort).toEqual(['-createdAt']);
+    }));
+
+
+    it('should handle error when loading categories fails', fakeAsync(() => {
+      const consoleSpy = spyOn(console, 'error');
+      mockProductApiService.getGlobalCategories.and.returnValue(throwError(() => new Error('Cat Error')));
+      
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+      
+      expect(consoleSpy).toHaveBeenCalledWith('Erreur lors du chargement des catégories :', jasmine.any(Error));
+    }));
+
+
+    it('should handle products with missing image or price', fakeAsync(() => {
+      const incompleteProduct = createMockProduct({
+        id: '99',
+        price: null as unknown as number, 
+        images: [] 
+      });
+      mockProductApiService.search.and.returnValue(of({
+        ...mockPaginatedResponse,
+        content: [incompleteProduct]
+      }));
+
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+
+      expect(fixture.componentInstance.products[0].price).toBeUndefined();
+      expect(fixture.componentInstance.products[0].imageUrl).toBe('');
+    }));
+
+  
+    it('should handle API error gracefully during loadMore', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+
+      mockProductApiService.search.and.returnValue(throwError(() => new Error('API Error LoadMore')));
+      const consoleSpy = spyOn(console, 'error');
+
+      fixture.componentInstance.hasMore = true;
+      fixture.componentInstance.loadingMore = false;
+      tick(150);
+      mockProductApiService.search.and.returnValue(throwError(() => new Error('API Error LoadMore')));
+      fixture.componentInstance.onVirtualScroll(100); 
+      tick();
+
+      expect(consoleSpy).toHaveBeenCalled();
+      expect(fixture.componentInstance.loadingMore).toBeFalse();
+    }));
+  });
+  
 });
