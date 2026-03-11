@@ -14,7 +14,18 @@ type UIToPluginMessage =
     category: string | null;
     photos: string[];
   }
-};
+}
+|  {
+      type: 'quick-import-product-direct';
+      data: {
+        productLabel: string | null;
+        price: string | null;
+        weight: string | null;
+        category: string | null;
+        tags: string | null;
+        photos: string[];
+      };
+    };
 
 type PluginToUIMessage =
   | { type: 'notify'; content: string }
@@ -167,6 +178,65 @@ penpot.ui.onMessage<UIToPluginMessage>(async (message) => {
 
     notifyUI('Import rapide terminé avec succès !');
     penpot.ui.sendMessage({type: 'import-success'});
+    return;
+  }
+
+
+
+  if (message.type === 'quick-import-product-direct') {
+    const {data} = message;
+
+    // On calcule la position idéale
+    const startPos = getStartingPosition();
+    const currentX = startPos.x;
+    let currentY = startPos.y;
+    const board = startPos.targetBoard;
+
+    const addText = (textContent: string) => {
+      const textNode = penpot.createText(textContent);
+      if (textNode) {
+        textNode.x = currentX;
+        textNode.y = currentY;
+        if (board) board.appendChild(textNode);
+        currentY += 40;
+      }
+    };
+
+    // Création des textes
+    if (data.productLabel) addText(`Nom : ${data.productLabel}`);
+    if (data.price) addText(`Prix : ${data.price}`);
+    if (data.weight) addText(`Poids : ${data.weight}`);
+    if (data.category) addText(`Catégorie : ${data.category}`);
+    if (data.tags) addText(`Tags : ${data.tags}`);
+
+    currentY += 20;
+
+    // Création des images
+    if (data.photos && data.photos.length > 0) {
+      for (const photoUrl of data.photos) {
+        const rect = penpot.createRectangle();
+        if (rect) {
+          rect.resize(200, 200);
+          rect.x = currentX;
+          rect.y = currentY;
+          if (board) board.appendChild(rect);
+
+          currentY += 220;
+
+          try {
+            const imageData = await penpot.uploadMediaUrl('plugin-image', photoUrl);
+            if (imageData) {
+              rect.fills = [{fillOpacity: 1, fillImage: imageData}];
+            }
+          } catch (error) {
+            console.error('Erreur lors du téléchargement de la photo', error);
+          }
+        }
+      }
+    }
+
+    notifyUI('Import rapide du produit terminé avec succès !');
+    penpot.ui.sendMessage({type: 'import-success'} as PluginToUIMessage);
     return;
   }
 

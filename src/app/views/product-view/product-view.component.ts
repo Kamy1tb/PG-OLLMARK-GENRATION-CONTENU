@@ -3,15 +3,16 @@ import {CommonModule} from '@angular/common';
 import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {SearchBar} from '../../components/inputs/search-bar/search-bar';
 import {DropDownComponent, DropDownOption} from '../../components/inputs/drop-down/drop-down';
-import {ProductCard, SimpleProduct} from '../../components/widgets/product-card/product-card';
+import {ProductCard} from '../../components/widgets/product-card/product-card';
+import {ProductFieldSelector} from '../../components/modals/product-field-selector/product-field-selector';
 import {ProductApiService} from '../../core/http/product-api.service';
-import {ProductFilters} from '../../models/product.model';
-import {logger} from '../../../pino';
+import {Product, ProductFilters} from '../../models/product.model';
+
 
 @Component({
   selector: 'app-product-view',
   standalone: true,
-  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard],
+  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard, ProductFieldSelector],
   templateUrl: './product-view.component.html',
   styleUrl: './product-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,8 +27,8 @@ export class ProductViewComponent implements OnInit {
   loading = true;
   loadingMore = false;
 
-  products: SimpleProduct[] = [];
-  productRows: SimpleProduct[][] = [];
+  products: Product[] = [];
+  productRows: Product[][] = [];
   
   currentPage = 1;
   pageSize = 20;
@@ -35,9 +36,12 @@ export class ProductViewComponent implements OnInit {
 
   private lastScrollTime = 0;
   private readonly scrollThrottleMs = 100;
-
-  // Height of each row (product-card height + gap)
   readonly rowHeight = 156;
+
+  // Variables pour gérer la modale
+  selectedProduct: Product | null = null;
+  selectedMode: 'select' | 'quick' = 'select';
+  showModal = false;
 
   categoryOptions: DropDownOption[] = [
     {key: '', value: 'Toutes les catégories'},
@@ -61,21 +65,18 @@ export class ProductViewComponent implements OnInit {
     this.loadProducts();
   }
 
-  /** Groups products into rows of 2 for the virtual scroll grid */
-  private groupIntoRows(products: SimpleProduct[]): SimpleProduct[][] {
-    const rows: SimpleProduct[][] = [];
+  private groupIntoRows(products: Product[]): Product[][] {
+    const rows: Product[][] = [];
     for (let i = 0; i < products.length; i += 2) {
       rows.push(products.slice(i, i + 2));
     }
     return rows;
   }
 
-  /** TrackBy function for virtual scroll rows */
-  trackRow(index: number, row: SimpleProduct[]): string {
+  trackRow(index: number, row: Product[]): string {
     return row.map(p => p.id).join('-');
   }
 
-  /** Called when virtual scroll index changes - triggers load more near the end */
   onVirtualScroll(index: number): void {
     const now = Date.now();
     if (now - this.lastScrollTime < this.scrollThrottleMs) return;
@@ -83,7 +84,6 @@ export class ProductViewComponent implements OnInit {
 
     if (this.loadingMore || !this.hasMore) return;
 
-    // Load more when we're within 3 rows of the end
     const visibleRows = 6;
     if (index + visibleRows >= this.productRows.length - 2) {
       this.loadMore();
@@ -91,7 +91,6 @@ export class ProductViewComponent implements OnInit {
   }
 
   private loadProducts(): void {
-    logger.log('ProductView - loadProducts() démarré');
     this.loading = true;
     this.currentPage = 1;
     this.hasMore = true;
@@ -107,17 +106,11 @@ export class ProductViewComponent implements OnInit {
 
     this.productApi.search(filters).subscribe({
       next: (result) => {
-        this.products = result.content.map(product => ({
-          id: product.id,
-          label: product.label,
-          imageUrl: product.images[0]?.url || '',
-          price: product.price ? `${product.price.toFixed(2)} €` : undefined
-        }));
+        this.products = result.content;
         this.productRows = this.groupIntoRows(this.products);
         this.hasMore = !result.last;
         this.loading = false;
         this.cdr.markForCheck();
-        logger.log(`ProductView - ${this.products.length} produits chargés`);
       },
       error: (err: unknown) => {
         console.error('Erreur chargement produits:', err);
@@ -144,18 +137,11 @@ export class ProductViewComponent implements OnInit {
 
     this.productApi.search(filters).subscribe({
       next: (result) => {
-        const newProducts = result.content.map(product => ({
-          id: product.id,
-          label: product.label,
-          imageUrl: product.images[0]?.url || '',
-          price: product.price ? `${product.price.toFixed(2)} €` : undefined
-        }));
-        this.products = [...this.products, ...newProducts];
+        this.products = [...this.products, ...result.content];
         this.productRows = this.groupIntoRows(this.products);
         this.hasMore = !result.last;
         this.loadingMore = false;
         this.cdr.markForCheck();
-        logger.log(`ProductView - ${newProducts.length} produits supplémentaires chargés`);
       },
       error: (err: unknown) => {
         console.error('Erreur chargement produits:', err);
@@ -167,19 +153,45 @@ export class ProductViewComponent implements OnInit {
 
   onSearchUpdate(searchTerm: string): void {
     this.searchQuery = searchTerm;
-    logger.log(`Recherche produit : ${searchTerm}`);
     this.loadProducts();
   }
 
   onCategorySelect(categoryId: string | number): void {
-    logger.log(`Catégorie sélectionnée : ${categoryId}`);
     this.selectedCategoryId = categoryId ? categoryId.toString() : undefined;
     this.loadProducts();
   }
 
   onTagSelect(tagId: string | number): void {
-    logger.log(`Tag sélectionné : ${tagId}`);
     this.selectedTagId = tagId ? tagId.toString() : undefined;
     this.loadProducts();
   }
+
+ 
+
+  onGenerate(product: Product): void {
+    this.selectedProduct = product;
+    this.selectedMode = 'quick';
+    this.showModal = true;
+    this.cdr.markForCheck(); 
+  }
+
+  onAdd(product: Product): void {
+    this.selectedProduct = product;
+    this.selectedMode = 'select';
+    this.showModal = true;
+    this.cdr.markForCheck(); 
+  }
+
+  onModalClose(): void {
+    this.showModal = false;
+    this.selectedProduct = null;
+    this.cdr.markForCheck();
+  }
+
+  onModalConfirm(): void {
+    this.showModal = false;
+    this.selectedProduct = null;
+    this.cdr.markForCheck();
+  }
+
 }

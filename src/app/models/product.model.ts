@@ -8,6 +8,9 @@ export interface Product {
   active: boolean;
   reference: string | null;
   vat: number | null;
+  weight: number | null;               
+  typedTags: string[];                 
+  primaryCategoryLabel: string | null;
 }
 
 export interface ProductImage {

@@ -117,6 +117,51 @@
       penpot.ui.sendMessage({ type: "import-success" });
       return;
     }
+    if (message.type === "quick-import-product-direct") {
+      const { data } = message;
+      const startPos = getStartingPosition();
+      const currentX = startPos.x;
+      let currentY = startPos.y;
+      const board = startPos.targetBoard;
+      const addText = (textContent) => {
+        const textNode = penpot.createText(textContent);
+        if (textNode) {
+          textNode.x = currentX;
+          textNode.y = currentY;
+          if (board) board.appendChild(textNode);
+          currentY += 40;
+        }
+      };
+      if (data.productLabel) addText(`Nom : ${data.productLabel}`);
+      if (data.price) addText(`Prix : ${data.price}`);
+      if (data.weight) addText(`Poids : ${data.weight}`);
+      if (data.category) addText(`Cat\xE9gorie : ${data.category}`);
+      if (data.tags) addText(`Tags : ${data.tags}`);
+      currentY += 20;
+      if (data.photos && data.photos.length > 0) {
+        for (const photoUrl of data.photos) {
+          const rect = penpot.createRectangle();
+          if (rect) {
+            rect.resize(200, 200);
+            rect.x = currentX;
+            rect.y = currentY;
+            if (board) board.appendChild(rect);
+            currentY += 220;
+            try {
+              const imageData = await penpot.uploadMediaUrl("plugin-image", photoUrl);
+              if (imageData) {
+                rect.fills = [{ fillOpacity: 1, fillImage: imageData }];
+              }
+            } catch (error) {
+              console.error("Erreur lors du t\xE9l\xE9chargement de la photo", error);
+            }
+          }
+        }
+      }
+      notifyUI("Import rapide du produit termin\xE9 avec succ\xE8s !");
+      penpot.ui.sendMessage({ type: "import-success" });
+      return;
+    }
     if (!isCursorInitialized && (message.type === "create-text" || message.type === "create-rectangle-with-image")) {
       const startPos = getStartingPosition();
       globalCursorX = startPos.x;

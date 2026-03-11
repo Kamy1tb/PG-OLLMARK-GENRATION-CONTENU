@@ -1,8 +1,5 @@
 import { Product, ProductImage } from '../../models/product.model';
 
-/**
- * DTOs correspondant à la réponse JSON de l'API Ollca Product
- */
 interface ImageDto {
   id: string;
   url: string;
@@ -19,6 +16,9 @@ export interface ProductReadingDto {
   active?: boolean;
   reference?: string;
   vat?: number;
+  weight?: number;          
+  typedTags?: string[];    
+  categoryIds?: string[];   
 }
 
 export class ProductMapper {
@@ -35,7 +35,11 @@ export class ProductMapper {
       images: (dto.photos ?? []).map(mapImage),
       active: dto.active ?? true,
       reference: dto.reference ?? null,
-      vat: dto.vat ?? null
+      vat: dto.vat ?? null,
+      
+      weight: dto.weight ?? null,
+      typedTags: dto.typedTags ?? [],
+      primaryCategoryLabel: dto.categoryIds?.length ? dto.categoryIds[0] : null
     };
   }
 }

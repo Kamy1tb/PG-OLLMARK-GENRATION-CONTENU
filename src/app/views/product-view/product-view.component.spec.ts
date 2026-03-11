@@ -21,12 +21,16 @@ function createMockProduct(overrides: Partial<Product> = {}): Product {
     active: true,
     reference: 'REF001',
     vat: 20,
+    weight: null,
+    typedTags: [],
+    primaryCategoryLabel: null,
     ...overrides
   };
 }
 
 describe('ProductViewComponent', () => {
   let mockProductApiService: jasmine.SpyObj<ProductApiService>;
+  
   const mockProducts: Product[] = [
     createMockProduct({ id: '1', label: 'Produit 1', price: 15.99 }),
     createMockProduct({ id: '2', label: 'Produit 2', price: 25.50 })
@@ -185,9 +189,10 @@ describe('ProductViewComponent', () => {
       fixture.detectChanges();
       tick();
 
+     
       const row = [
-        { id: 'abc', label: 'Product A', imageUrl: '', price: '10.00 €' },
-        { id: 'xyz', label: 'Product B', imageUrl: '', price: '20.00 €' }
+        createMockProduct({ id: 'abc', label: 'Product A', price: 10 }),
+        createMockProduct({ id: 'xyz', label: 'Product B', price: 20 })
       ];
       const trackValue = fixture.componentInstance.trackRow(0, row);
 
@@ -272,9 +277,10 @@ describe('ProductViewComponent', () => {
       expect(fixture.componentInstance.productRows.length).toBe(1);
 
       const additionalProducts = [
-        { id: '3', label: 'Product 3', imageUrl: '', price: '30.00 €' },
-        { id: '4', label: 'Product 4', imageUrl: '', price: '40.00 €' }
+        createMockProduct({ id: '3', label: 'Product 3', price: 30 }),
+        createMockProduct({ id: '4', label: 'Product 4', price: 40 })
       ];
+      
       fixture.componentInstance.products = [...fixture.componentInstance.products, ...additionalProducts];
       fixture.componentInstance.productRows = [
         [fixture.componentInstance.products[0], fixture.componentInstance.products[1]],
