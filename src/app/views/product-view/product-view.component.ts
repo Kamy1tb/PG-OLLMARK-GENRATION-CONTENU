@@ -108,7 +108,8 @@ export class ProductViewComponent implements OnInit {
       q: this.searchQuery || undefined,
       sort: ['-rank'],
       categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
-      tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
+      tagIds: this.selectedTagId ? [this.selectedTagId] : undefined,
+      shop: this.selectedShop?.id || undefined
     };
 
     this.productApi.search(filters).subscribe({
@@ -145,7 +146,8 @@ export class ProductViewComponent implements OnInit {
       q: this.searchQuery || undefined,
       sort: ['-rank'],
       categoryIds: this.selectedCategoryId ? [this.selectedCategoryId] : undefined,
-      tagIds: this.selectedTagId ? [this.selectedTagId] : undefined
+      tagIds: this.selectedTagId ? [this.selectedTagId] : undefined,
+      shop: this.selectedShop?.id || undefined
     };
 
     this.productApi.search(filters).subscribe({
@@ -203,6 +205,7 @@ export class ProductViewComponent implements OnInit {
       logoUrl: shop.logo?.thumb || shop.photos?.[0]?.thumb || null
     };
     this.showShopSelectionModal = false;
+    this.loadProducts();
     this.cdr.markForCheck();
   }
 

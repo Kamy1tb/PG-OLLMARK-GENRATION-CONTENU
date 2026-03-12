@@ -1,7 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ShopSelectorComponent, SelectedShopInfo} from './shop-selector';
 import {By} from '@angular/platform-browser';
-import {ButtonType} from '../../shared/src/inputs/button/button';
 
 describe('ShopSelectorComponent', () => {
   let component: ShopSelectorComponent;
@@ -58,9 +57,24 @@ describe('ShopSelectorComponent', () => {
     expect(emitted).toBe(true);
   });
 
-  it('should display choose button with PRIMARY type', () => {
+  it('should display choose button', () => {
     fixture.detectChanges();
     const button = fixture.debugElement.query(By.css('app-button'));
     expect(button).toBeTruthy();
+  });
+
+  it('should use placeholder when logoUrl is null', () => {
+    const mockShop: SelectedShopInfo = {
+      id: '1',
+      label: 'Ma Boutique',
+      logoUrl: null
+    };
+
+    fixture.componentRef.setInput('selectedShop', mockShop);
+    fixture.detectChanges();
+
+    const shopLogo = fixture.debugElement.query(By.css('.shop-logo'));
+    expect(shopLogo).toBeTruthy();
+    expect(shopLogo.nativeElement.src).toContain('placeholder-shop.png');
   });
 });

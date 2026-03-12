@@ -1,6 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ProductViewComponent } from './product-view.component';
 import { ProductApiService } from '../../core/http/product-api.service';
+import { ShopApiService } from '../../core/http/shop-api.service';
 import { of, throwError } from 'rxjs';
 import { Product, ProductImage } from '../../models/product.model';
 import { Paginated } from '../../models/pagination.model';
@@ -27,6 +28,7 @@ function createMockProduct(overrides: Partial<Product> = {}): Product {
 
 describe('ProductViewComponent', () => {
   let mockProductApiService: jasmine.SpyObj<ProductApiService>;
+  let mockShopApiService: jasmine.SpyObj<ShopApiService>;
   const mockProducts: Product[] = [
     createMockProduct({ id: '1', label: 'Produit 1', price: 15.99 }),
     createMockProduct({ id: '2', label: 'Produit 2', price: 25.50 })
@@ -45,11 +47,17 @@ describe('ProductViewComponent', () => {
     mockProductApiService = jasmine.createSpyObj('ProductApiService', ['search']);
     mockProductApiService.search.and.returnValue(of(mockPaginatedResponse));
 
+    mockShopApiService = jasmine.createSpyObj('ShopApiService', ['search', 'getCategories', 'getMarketplaces']);
+    mockShopApiService.search.and.returnValue(of({content: [], last: true, totalElements: 0, totalPages: 0, size: 20, number: 1}));
+    mockShopApiService.getCategories.and.returnValue(of([]));
+    mockShopApiService.getMarketplaces.and.returnValue(of([]));
+
     await TestBed.configureTestingModule({
       imports: [ProductViewComponent],
       providers: [
         provideRouter([]),
-        { provide: ProductApiService, useValue: mockProductApiService }
+        { provide: ProductApiService, useValue: mockProductApiService },
+        { provide: ShopApiService, useValue: mockShopApiService }
       ]
     }).compileComponents();
   });
@@ -284,5 +292,152 @@ describe('ProductViewComponent', () => {
       expect(fixture.componentInstance.products.length).toBe(4);
       expect(fixture.componentInstance.productRows.length).toBe(2);
     }));
+  });
+
+  // Shop selection tests
+  describe('Shop Selection', () => {
+    it('should start with no shop selected', () => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      expect(fixture.componentInstance.selectedShop).toBeNull();
+    });
+
+    it('should show shop selection modal when onShopChoose is called', () => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.showShopSelectionModal).toBeFalse();
+
+      fixture.componentInstance.onShopChoose();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.showShopSelectionModal).toBeTrue();
+    });
+
+    it('should set selectedShop when shop is selected', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+
+      const mockShop = {
+        id: 'shop1',
+        label: 'Test Shop',
+        address: {
+          street: '123 Test St',
+          city: 'Test City',
+          zipCode: '12345',
+          country: 'Test Country',
+          complement: null,
+          phone: null,
+          formatted: '123 Test St, Test City'
+        },
+        humanUrl: 'https://test.com',
+        technicalUrl: null,
+        eligibilityUrl: null,
+        logo: { id: 'logo1', thumb: 'https://example.com/logo.jpg' },
+        photos: [],
+        primaryCategory: null,
+        geolocation: null
+      };
+
+      fixture.componentInstance.onShopSelected(mockShop);
+      tick();
+
+      expect(fixture.componentInstance.selectedShop).toBeTruthy();
+      expect(fixture.componentInstance.selectedShop?.id).toBe('shop1');
+      expect(fixture.componentInstance.selectedShop?.label).toBe('Test Shop');
+    }));
+
+    it('should reload products when shop is selected', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+
+      const initialCalls = mockProductApiService.search.calls.count();
+
+      const mockShop = {
+        id: 'shop1',
+        label: 'Test Shop',
+        address: {
+          street: '123 Test St',
+          city: 'Test City',
+          zipCode: '12345',
+          country: 'Test Country',
+          complement: null,
+          phone: null,
+          formatted: '123 Test St, Test City'
+        },
+        humanUrl: 'https://test.com',
+        technicalUrl: null,
+        eligibilityUrl: null,
+        logo: { id: 'logo1', thumb: 'https://example.com/logo.jpg' },
+        photos: [],
+        primaryCategory: null,
+        geolocation: null
+      };
+
+      fixture.componentInstance.onShopSelected(mockShop);
+      tick();
+
+      expect(mockProductApiService.search.calls.count()).toBe(initialCalls + 1);
+    }));
+
+    it('should include shop filter when searching with selected shop', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.detectChanges();
+      tick();
+
+      fixture.componentInstance.selectedShop = {
+        id: 'shop123',
+        label: 'Test Shop',
+        logoUrl: 'https://example.com/logo.jpg'
+      };
+
+      fixture.componentInstance.onSearchUpdate('test');
+      tick();
+
+      const callArgs = mockProductApiService.search.calls.mostRecent().args[0];
+      expect(callArgs.shop).toBe('shop123');
+    }));
+
+    it('should close shop selection modal when shop is selected', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.componentInstance.showShopSelectionModal = true;
+      fixture.detectChanges();
+
+      const mockShop = {
+        id: 'shop1',
+        label: 'Test Shop',
+        address: {
+          street: '123 Test St',
+          city: 'Test City',
+          zipCode: '12345',
+          country: 'Test Country',
+          complement: null,
+          phone: null,
+          formatted: '123 Test St, Test City'
+        },
+        humanUrl: 'https://test.com',
+        technicalUrl: null,
+        eligibilityUrl: null,
+        logo: null,
+        photos: [],
+        primaryCategory: null,
+        geolocation: null
+      };
+
+      fixture.componentInstance.onShopSelected(mockShop);
+      tick();
+
+      expect(fixture.componentInstance.showShopSelectionModal).toBeFalse();
+    }));
+
+    it('should close modal when onShopSelectionClose is called', () => {
+      const fixture = TestBed.createComponent(ProductViewComponent);
+      fixture.componentInstance.showShopSelectionModal = true;
+
+      fixture.componentInstance.onShopSelectionClose();
+
+      expect(fixture.componentInstance.showShopSelectionModal).toBeFalse();
+    });
   });
 });

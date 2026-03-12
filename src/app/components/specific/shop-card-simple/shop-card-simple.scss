@@ -1,6 +1,7 @@
 .shop-card-simple {
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
 
   &:hover {
     transform: translateY(-2px);
@@ -9,5 +10,10 @@
 
   &:active {
     transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--button-primary);
+    outline-offset: 2px;
   }
 }

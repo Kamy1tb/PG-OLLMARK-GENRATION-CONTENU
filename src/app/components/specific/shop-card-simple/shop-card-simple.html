@@ -1,4 +1,10 @@
-<div class="shop-card-simple" (click)="onCardClick()">
+<div 
+  class="shop-card-simple" 
+  role="button"
+  tabindex="0"
+  (click)="onCardClick()"
+  (keydown.enter)="onCardClick()"
+  (keydown.space)="onCardClick()">
   <app-base-card
     [imageUrl]="shopImage()"
     [label]="shop().label"
