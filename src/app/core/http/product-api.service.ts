@@ -87,14 +87,28 @@ getAllCategories(shopId: string): Observable<CategoryDto[]> {
       })
     );
   }
-  getGlobalCategories(page = 1, size = 50): Observable<CategoryDto[]> {
+  getGlobalCategories(page = 1, size = 20): Observable<CategoryDto[]> {
     const params = new HttpParams()
       .set('page', page.toString())
-      .set('size', size.toString());
-
+      .set('size', size.toString())
+      .set('statusFilter', 'ACTIVE')
+      .set('sort', '-rank');
     return this.http.get<PaginatedApiResponse<CategoryDto>>(`${this.baseUrl}/public/category`, { params }).pipe(
       map(response => response.content || []),
       tap(cats => logger.log(`ProductAPI - ${cats.length} catégories globales récupérées`))
+    );
+  }
+
+
+ getProductCategory(productId: string): Observable<CategoryDto> {
+    const url = `${this.baseUrl}/public/product/${productId}/catalog`;
+    console.log(`[API CALL] getProductCategory -> GET ${url}`);
+    
+    return this.http.get<CategoryDto>(url).pipe(
+      tap({
+        next: (response) => console.log(`[API SUCCESS] getProductCategory raw response :`, response),
+        error: (error) => console.error(`[API ERROR] getProductCategory :`, error)
+      })
     );
   }
 }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ShopSelectionStore, ImportedShopEntry } from './shop-selection.store';
+import { ShopSelectionStore } from './shop-selection.store';
 import { Shop, ShopMedia } from '../models/shop.model';
 import { ShopAttribute } from '../models/shop-attribute.model';
 
@@ -139,7 +139,7 @@ describe('ShopSelectionStore', () => {
 
     it('should add attribute if not present', () => {
       store.addEntry(mockShop, [], []);
-      const attr = 'color' as any as ShopAttribute;
+      const attr = 'color' as unknown  as ShopAttribute;
 
       store.toggleAttribute('shop1', attr);
 
@@ -147,7 +147,7 @@ describe('ShopSelectionStore', () => {
     });
 
     it('should remove attribute if already present', () => {
-      const attr = 'color' as any as ShopAttribute;
+      const attr = 'color' as unknown  as ShopAttribute;
       store.addEntry(mockShop, [attr], []);
 
       store.toggleAttribute('shop1', attr);
@@ -156,8 +156,8 @@ describe('ShopSelectionStore', () => {
     });
 
     it('should toggle multiple attributes independently', () => {
-      const attr1 = 'color' as any as ShopAttribute;
-      const attr2 = 'size' as any as ShopAttribute;
+      const attr1 = 'color' as unknown  as ShopAttribute;
+      const attr2 = 'size' as unknown  as ShopAttribute;
       store.addEntry(mockShop, [attr1], []);
 
       store.toggleAttribute('shop1', attr2);

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { ProductApiService } from './product-api.service';
+import { CategoryDto, ProductApiService } from './product-api.service';
 import { createDefaultProductFilters } from '../../models/product.model';
 
 describe('ProductApiService', () => {
@@ -286,7 +286,7 @@ describe('ProductApiService', () => {
   });
 
   describe('getAllCategories', () => {
-    const mockCategories: any[] = [
+    const mockCategories: CategoryDto[] = [
       { id: 'cat1', label: 'Catégorie 1' },
       { id: 'cat2', label: 'Catégorie 2' }
     ];
@@ -377,7 +377,7 @@ describe('ProductApiService', () => {
         content: mockCategories,
         totalElements: 2,
         totalPages: 1,
-        size: 50,
+        size: 20,
         number: 0,
         last: true
       };
@@ -391,7 +391,7 @@ describe('ProductApiService', () => {
       const req = httpMock.expectOne(r =>
         r.url === '/product-api/v2/public/category' &&
         r.params.get('page') === '1' &&
-        r.params.get('size') === '50'
+        r.params.get('size') === '20'
       );
       expect(req.request.method).toBe('GET');
       req.flush(paginatedResponse);
@@ -425,7 +425,7 @@ describe('ProductApiService', () => {
         content: null,
         totalElements: 0,
         totalPages: 0,
-        size: 50,
+        size: 20,
         number: 0,
         last: true
       };
@@ -444,7 +444,7 @@ describe('ProductApiService', () => {
       const paginatedResponse: any = {
         totalElements: 0,
         totalPages: 0,
-        size: 50,
+        size: 20,
         number: 0,
         last: true
       };

@@ -1,17 +1,17 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
-import {ProductCard, SimpleProduct} from '../../components/specific/product-card/product-card';
+import {ProductCard} from '../../components/specific/product-card/product-card';
 import {ProductApiService} from '../../core/http/product-api.service';
-import {ProductFilters} from '../../models/product.model';
+import {Product, ProductFilters} from '../../models/product.model';
 import {logger} from '../../../pino';
 import {SearchBar} from '../../components/shared/src/inputs/search-bar/search-bar';
 import {DropDownComponent, DropDownOption} from '../../components/shared/src/inputs/drop-down/drop-down';
-
+import {ProductFieldSelector} from '../../components/specific/product-field-selector/product-field-selector';
 @Component({
   selector: 'app-product-view',
   standalone: true,
-  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard],
+  imports: [CommonModule, CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, SearchBar, DropDownComponent, ProductCard, ProductFieldSelector],
   templateUrl: './product-view.component.html',
   styleUrl: './product-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,8 +26,8 @@ export class ProductViewComponent implements OnInit {
   loading = true;
   loadingMore = false;
 
-  products: SimpleProduct[] = [];
-  productRows: SimpleProduct[][] = [];
+  products: Product[] = [];
+  productRows: Product[][] = [];
 
   currentPage = 1;
   pageSize = 20;
@@ -36,6 +36,11 @@ export class ProductViewComponent implements OnInit {
   private lastScrollTime = 0;
   private readonly scrollThrottleMs = 100;
   readonly rowHeight = 156;
+
+   // Variables pour gérer la modale
+  selectedProduct: Product | null = null;
+  selectedMode: 'select' | 'quick' = 'select';
+  showModal = false;
 
   categoryOptions: DropDownOption[] = [
     {key: '', value: 'Toutes les catégories'}
@@ -49,10 +54,12 @@ export class ProductViewComponent implements OnInit {
     {key: 'tag-4', value: 'Meilleure vente'},
     {key: 'tag-5', value: 'Écologique'}
   ];
+  
 
   ngOnInit(): void {
     this.loadCategories();
     this.loadProducts();
+    
   }
   private loadCategories(): void {
     this.productApi.getGlobalCategories(1, 1000).subscribe({  
@@ -68,21 +75,24 @@ export class ProductViewComponent implements OnInit {
         ];
         
         this.cdr.markForCheck();
+
+        
       },
       error: (err) => {
         console.error('Erreur lors du chargement des catégories :', err);
+        
       }
     });
   }
-  private groupIntoRows(products: SimpleProduct[]): SimpleProduct[][] {
-    const rows: SimpleProduct[][] = [];
+   private groupIntoRows(products: Product[]): Product[][] {
+    const rows: Product[][] = [];
     for (let i = 0; i < products.length; i += 2) {
       rows.push(products.slice(i, i + 2));
     }
     return rows;
   }
 
-  trackRow(index: number, row: SimpleProduct[]): string {
+  trackRow(index: number, row: Product[]): string {
     return row.map(p => p.id).join('-');
   }
 
@@ -105,7 +115,7 @@ export class ProductViewComponent implements OnInit {
     this.currentPage = 1;
     this.hasMore = true;
     const currentCategoryId = this.selectedCategoryId();
-    const sortField = currentCategoryId ? ['-createdAt'] : ['-rank'];
+    const sortField = ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
@@ -118,12 +128,7 @@ export class ProductViewComponent implements OnInit {
 
     this.productApi.search(filters).subscribe({
       next: (result) => {
-        this.products = result.content.map(product => ({
-          id: product.id,
-          label: product.label,
-          imageUrl: product.images[0]?.url || '',
-          price: product.price ? `${product.price.toFixed(2)} €` : undefined
-        }));
+        this.products = result.content;
         this.productRows = this.groupIntoRows(this.products);
         this.hasMore = !result.last;
         this.loading = false;
@@ -144,7 +149,7 @@ export class ProductViewComponent implements OnInit {
     this.loadingMore = true;
     this.currentPage++;
    const currentCategoryId = this.selectedCategoryId();
-    const sortField = currentCategoryId ? ['-createdAt'] : ['-rank'];
+    const sortField = ['-rank'];
 
     const filters: ProductFilters = {
       page: this.currentPage,
@@ -163,7 +168,8 @@ export class ProductViewComponent implements OnInit {
           imageUrl: product.images[0]?.url || '',
           price: product.price ? `${product.price.toFixed(2)} €` : undefined
         }));
-        this.products = [...this.products, ...newProducts];
+        
+        this.products = [...this.products, ...result.content];
         this.productRows = this.groupIntoRows(this.products);
         this.hasMore = !result.last;
         this.loadingMore = false;
@@ -195,4 +201,32 @@ export class ProductViewComponent implements OnInit {
     this.selectedTagId = tagId ? tagId.toString() : undefined;
     this.loadProducts();
   }
+
+
+  onGenerate(product: Product): void {
+    this.selectedProduct = product;
+    this.selectedMode = 'quick';
+    this.showModal = true;
+    this.cdr.markForCheck(); 
+  }
+
+  onAdd(product: Product): void {
+    this.selectedProduct = product;
+    this.selectedMode = 'select';
+    this.showModal = true;
+    this.cdr.markForCheck(); 
+  }
+
+  onModalClose(): void {
+    this.showModal = false;
+    this.selectedProduct = null;
+    this.cdr.markForCheck();
+  }
+
+  onModalConfirm(): void {
+    this.showModal = false;
+    this.selectedProduct = null;
+    this.cdr.markForCheck();
+  }
+
 }
