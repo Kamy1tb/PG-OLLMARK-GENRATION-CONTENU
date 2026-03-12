@@ -14,16 +14,15 @@ RUN npm run build -- --configuration=production
 # Stage 2: Serve with nginx (secure)
 FROM nginx:1.26-alpine
 
-# Upgrade all packages to latest patched versions
 RUN apk update && \
     apk upgrade --available && \
     rm -rf /var/cache/apk/*
 
+# Copy the custom NGINX configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 # Copy built frontend from builder stage
 COPY --from=builder /app/dist/Front/browser /usr/share/nginx/html
 
-# Expose default HTTP port
 EXPOSE 80
-
-# Start nginx
 CMD ["nginx", "-g", "daemon off;"]
