@@ -6,7 +6,7 @@ import { Product, ProductImage } from '../../models/product.model';
 import { Paginated } from '../../models/pagination.model';
 import { provideRouter } from '@angular/router';
 
-// 👇 Ajout des modules HTTP pour éviter l'erreur NG0201 causée par les composants enfants
+
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -61,7 +61,7 @@ describe('ProductViewComponent', () => {
       imports: [ProductViewComponent],
       providers: [
         provideRouter([]),
-        // 👇 Fournit un faux client HTTP pour les composants enfants (comme ProductFieldSelector)
+       
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ProductApiService, useValue: mockProductApiService }
@@ -303,5 +303,83 @@ describe('ProductViewComponent', () => {
       expect(fixture.componentInstance.products.length).toBe(4);
       expect(fixture.componentInstance.productRows.length).toBe(2);
     }));
+
+    it('should reload products with correct sort when a category is selected', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onCategorySelect('cat-123');
+    tick();
+
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(fixture.componentInstance.selectedCategoryId()).toBe('cat-123');
+    
+    
+    expect(lastCall.sort).toEqual(['-rank']); 
+    expect(lastCall.categoryIds).toEqual(['cat-123']);
+  }));
+  it('should update tag filter and reload products', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onTagSelect('tag-1');
+    tick();
+
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(fixture.componentInstance.selectedTagId).toBe('tag-1');
+    expect(lastCall.tagIds).toEqual(['tag-1']);
+  }));
+
+  it('should handle search update', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onSearchUpdate('test');
+    tick();
+
+    expect(fixture.componentInstance.searchQuery).toBe('test');
+    expect(mockProductApiService.search).toHaveBeenCalledTimes(2);
+  }));
+
+  // --- TESTS DE LA MODALE ---
+
+  it('should open modal in quick mode when onGenerate is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    const product = mockProducts[0];
+    
+    fixture.componentInstance.onGenerate(product);
+    
+    expect(fixture.componentInstance.showModal).toBeTrue();
+    expect(fixture.componentInstance.selectedProduct).toBe(product);
+    expect(fixture.componentInstance.selectedMode).toBe('quick');
+  });
+
+  it('should open modal in select mode when onAdd is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    const product = mockProducts[1];
+    
+    fixture.componentInstance.onAdd(product);
+    
+    expect(fixture.componentInstance.showModal).toBeTrue();
+    expect(fixture.componentInstance.selectedProduct).toBe(product);
+    expect(fixture.componentInstance.selectedMode).toBe('select');
+  });
+
+  it('should close modal and reset selection on close/confirm', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.componentInstance.showModal = true;
+    fixture.componentInstance.selectedProduct = mockProducts[0];
+
+    fixture.componentInstance.onModalClose();
+    expect(fixture.componentInstance.showModal).toBeFalse();
+    expect(fixture.componentInstance.selectedProduct).toBeNull();
+
+    fixture.componentInstance.showModal = true;
+    fixture.componentInstance.onModalConfirm();
+    expect(fixture.componentInstance.showModal).toBeFalse();
+  });
   });
 });

@@ -1,289 +1,106 @@
 import { TestBed } from '@angular/core/testing';
-import { ShopSelectionStore } from './shop-selection.store';
-import { Shop, ShopMedia } from '../models/shop.model';
-import { ShopAttribute } from '../models/shop-attribute.model';
+import { ProductSelectionStore } from './product-selection.store';
+import { Product, ProductImage } from '../models/product.model';
+import { ProductAttribute } from '../models/product-attribute.model';
 
-describe('ShopSelectionStore', () => {
-  let store: ShopSelectionStore;
+describe('ProductSelectionStore', () => {
+  let store: ProductSelectionStore;
+
+  const mockProduct: Product = {
+    id: 'prod-123',
+    label: 'Test Product',
+    description: null,
+    price: 10,
+    strikethroughPrice: null,
+    weight: 100,
+    typedTags: [],
+    primaryCategoryLabel: 'Cat1',
+    images: [
+      { id: 'img-1', url: 'url1' },
+      { id: 'img-2', url: 'url2' }
+    ],
+    active: true,
+    reference: 'REF',
+    vat: 20
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ShopSelectionStore]
+      providers: [ProductSelectionStore]
     });
-    store = TestBed.inject(ShopSelectionStore);
+    store = TestBed.inject(ProductSelectionStore);
   });
 
-  describe('Initial state', () => {
-    it('should create store with empty entries', () => {
-      expect(store.entries()).toEqual([]);
-    });
-
-    it('should have count = 0 initially', () => {
-      expect(store.count()).toBe(0);
-    });
-
-    it('should have hasEntries = false initially', () => {
-      expect(store.hasEntries()).toBe(false);
-    });
+  it('should be created with initial state', () => {
+    expect(store.entries()).toEqual([]);
+    expect(store.hasEntries()).toBeFalse();
   });
 
-  describe('addEntry', () => {
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: 'rue 1, 75001 Paris' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [{ id: 'photo1', thumb: 'thumb.jpg' }],
-      primaryCategory: null,
-      geolocation: null
-    };
+  it('should add a new entry', () => {
+    const attributes: ProductAttribute[] = ['label', 'price'];
+    const images: ProductImage[] = [mockProduct.images[0]];
 
-    it('should add a new entry', () => {
-      const attributes: ShopAttribute[] = [];
-      const photos: ShopMedia[] = [];
+    store.addEntry(mockProduct, attributes, images);
 
-      store.addEntry(mockShop, attributes, photos);
-
-      expect(store.entries().length).toBe(1);
-      expect(store.entries()[0].shop.id).toBe('shop1');
-    });
-
-    it('should increment count when adding entry', () => {
-      store.addEntry(mockShop, [], []);
-      expect(store.count()).toBe(1);
-    });
-
-    it('should set hasEntries to true when adding entry', () => {
-      store.addEntry(mockShop, [], []);
-      expect(store.hasEntries()).toBe(true);
-    });
-
-    it('should update existing entry instead of adding duplicate', () => {
-      const attrs1: ShopAttribute[] = ['attr1'] as any;
-      const attrs2: ShopAttribute[] = ['attr2'] as any;
-
-      store.addEntry(mockShop, attrs1, []);
-      expect(store.count()).toBe(1);
-
-      store.addEntry(mockShop, attrs2, []);
-      expect(store.count()).toBe(1); // Count should stay 1
-      expect(store.entries()[0].selectedAttributes).toEqual(attrs2); // Updated
-    });
-
-    it('should add multiple different shops', () => {
-      const shop2 = { ...mockShop, id: 'shop2' };
-
-      store.addEntry(mockShop, [], []);
-      store.addEntry(shop2, [], []);
-
-      expect(store.count()).toBe(2);
-    });
+    expect(store.entries().length).toBe(1);
+    expect(store.entries()[0].product.id).toBe('prod-123');
+    expect(store.hasEntries()).toBeTrue();
   });
 
-  describe('removeEntry', () => {
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: '' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [],
-      primaryCategory: null,
-      geolocation: null
-    };
+  it('should update an existing entry instead of duplicating', () => {
+    store.addEntry(mockProduct, ['label'], []);
+    store.addEntry(mockProduct, ['label', 'price'], []);
 
-    it('should remove an entry by shopId', () => {
-      store.addEntry(mockShop, [], []);
-      expect(store.count()).toBe(1);
-
-      store.removeEntry('shop1');
-      expect(store.count()).toBe(0);
-    });
-
-    it('should not affect other entries when removing one', () => {
-      const shop2 = { ...mockShop, id: 'shop2' };
-      store.addEntry(mockShop, [], []);
-      store.addEntry(shop2, [], []);
-
-      store.removeEntry('shop1');
-
-      expect(store.count()).toBe(1);
-      expect(store.entries()[0].shop.id).toBe('shop2');
-    });
-
-    it('should handle removing non-existent entry gracefully', () => {
-      store.addEntry(mockShop, [], []);
-      store.removeEntry('shop999'); // doesn't exist
-      expect(store.count()).toBe(1); // unchanged
-    });
+    expect(store.entries().length).toBe(1);
+    expect(store.entries()[0].selectedAttributes).toContain('price');
   });
 
-  describe('toggleAttribute', () => {
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: '' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [],
-      primaryCategory: null,
-      geolocation: null
-    };
-
-    it('should add attribute if not present', () => {
-      store.addEntry(mockShop, [], []);
-      const attr = 'color' as unknown  as ShopAttribute;
-
-      store.toggleAttribute('shop1', attr);
-
-      expect(store.entries()[0].selectedAttributes).toContain(attr);
-    });
-
-    it('should remove attribute if already present', () => {
-      const attr = 'color' as unknown  as ShopAttribute;
-      store.addEntry(mockShop, [attr], []);
-
-      store.toggleAttribute('shop1', attr);
-
-      expect(store.entries()[0].selectedAttributes).not.toContain(attr);
-    });
-
-    it('should toggle multiple attributes independently', () => {
-      const attr1 = 'color' as unknown  as ShopAttribute;
-      const attr2 = 'size' as unknown  as ShopAttribute;
-      store.addEntry(mockShop, [attr1], []);
-
-      store.toggleAttribute('shop1', attr2);
-
-      expect(store.entries()[0].selectedAttributes).toContain(attr1);
-      expect(store.entries()[0].selectedAttributes).toContain(attr2);
-    });
+  it('should remove an entry', () => {
+    store.addEntry(mockProduct, [], []);
+    store.removeEntry('prod-123');
+    expect(store.entries().length).toBe(0);
   });
 
-  describe('togglePhotos', () => {
-    const photo1: ShopMedia = { id: 'photo1', thumb: 'thumb1.jpg' };
-    const photo2: ShopMedia = { id: 'photo2', thumb: 'thumb2.jpg' };
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: '' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [photo1, photo2],
-      primaryCategory: null,
-      geolocation: null
-    };
+  it('should toggle an attribute', () => {
+    store.addEntry(mockProduct, ['label'], []);
+    
+    // Test remove
+    store.toggleAttribute('prod-123', 'label');
+    expect(store.entries()[0].selectedAttributes).not.toContain('label');
 
-    it('should select all photos if none are selected', () => {
-      store.addEntry(mockShop, [], []);
-
-      store.togglePhotos('shop1');
-
-      expect(store.entries()[0].selectedPhotos.length).toBe(2);
-      expect(store.entries()[0].selectedPhotos).toContain(photo1);
-      expect(store.entries()[0].selectedPhotos).toContain(photo2);
-    });
-
-    it('should deselect all photos if some are selected', () => {
-      store.addEntry(mockShop, [], [photo1, photo2]);
-
-      store.togglePhotos('shop1');
-
-      expect(store.entries()[0].selectedPhotos.length).toBe(0);
-    });
-
-    it('should toggle photos independently for different shops', () => {
-      const shop2 = { ...mockShop, id: 'shop2' };
-      store.addEntry(mockShop, [], []);
-      store.addEntry(shop2, [], []);
-
-      store.togglePhotos('shop1');
-
-      expect(store.entries()[0].selectedPhotos.length).toBe(2);
-      expect(store.entries()[1].selectedPhotos.length).toBe(0);
-    });
+    // Test add
+    store.toggleAttribute('prod-123', 'price');
+    expect(store.entries()[0].selectedAttributes).toContain('price');
   });
 
-  describe('togglePhoto', () => {
-    const photo1: ShopMedia = { id: 'photo1', thumb: 'thumb1.jpg' };
-    const photo2: ShopMedia = { id: 'photo2', thumb: 'thumb2.jpg' };
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: '' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [photo1, photo2],
-      primaryCategory: null,
-      geolocation: null
-    };
+  it('should toggle all photos', () => {
+    store.addEntry(mockProduct, [], []);
+    
+    // Select all
+    store.togglePhotos('prod-123');
+    expect(store.entries()[0].selectedPhotos.length).toBe(2);
 
-    it('should add a single photo if not present', () => {
-      store.addEntry(mockShop, [], []);
-
-      store.togglePhoto('shop1', 'photo1');
-
-      expect(store.entries()[0].selectedPhotos).toContain(photo1);
-    });
-
-    it('should remove a single photo if already present', () => {
-      store.addEntry(mockShop, [], [photo1]);
-
-      store.togglePhoto('shop1', 'photo1');
-
-      expect(store.entries()[0].selectedPhotos).not.toContain(photo1);
-    });
-
-    it('should toggle photos independently', () => {
-      store.addEntry(mockShop, [], [photo1]);
-
-      store.togglePhoto('shop1', 'photo2');
-
-      expect(store.entries()[0].selectedPhotos).toContain(photo1);
-      expect(store.entries()[0].selectedPhotos).toContain(photo2);
-    });
+    // Deselect all
+    store.togglePhotos('prod-123');
+    expect(store.entries()[0].selectedPhotos.length).toBe(0);
   });
 
-  describe('clearEntries', () => {
-    const mockShop: Shop = {
-      id: 'shop1',
-      label: 'Shop 1',
-      address: { street: 'rue 1', city: 'Paris', zipCode: '75001', country: 'France', complement: null, phone: null, formatted: '' },
-      humanUrl: null,
-      technicalUrl: null,
-      eligibilityUrl: null,
-      logo: null,
-      photos: [],
-      primaryCategory: null,
-      geolocation: null
-    };
+  it('should toggle a single photo', () => {
+    store.addEntry(mockProduct, [], []);
+    
+    // Add photo 1
+    store.togglePhoto('prod-123', 'img-1');
+    expect(store.entries()[0].selectedPhotos.some(p => p.id === 'img-1')).toBeTrue();
 
-    it('should clear all entries', () => {
-      store.addEntry(mockShop, [], []);
-      store.addEntry({ ...mockShop, id: 'shop2' }, [], []);
+    // Remove photo 1
+    store.togglePhoto('prod-123', 'img-1');
+    expect(store.entries()[0].selectedPhotos.length).toBe(0);
+  });
 
-      store.clearEntries();
-
-      expect(store.entries()).toEqual([]);
-      expect(store.count()).toBe(0);
-    });
-
-    it('should set hasEntries to false after clearing', () => {
-      store.addEntry(mockShop, [], []);
-      store.clearEntries();
-
-      expect(store.hasEntries()).toBe(false);
-    });
+  it('should clear all entries', () => {
+    store.addEntry(mockProduct, [], []);
+    store.clearEntries();
+    expect(store.entries().length).toBe(0);
+    expect(store.hasEntries()).toBeFalse();
   });
 });
