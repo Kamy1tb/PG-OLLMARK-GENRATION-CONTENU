@@ -8,11 +8,19 @@ export interface Product {
   active: boolean;
   reference: string | null;
   vat: number | null;
+
+  weight: number | null;               
+  typedTags: string[];                 
+  primaryCategoryLabel: string | null;
 }
 
 export interface ProductImage {
   id: string;
   url: string;
+}
+export interface Category {
+  id: string;
+  label: string;
 }
 
 export interface ProductFilters {
