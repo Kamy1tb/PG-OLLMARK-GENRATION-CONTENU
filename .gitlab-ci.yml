@@ -69,7 +69,7 @@ build-frontend:
   before_script:
     - npm install
   script:
-    - npm run build -- --configuration=production --base-href=/generation/
+    - npm run build -- --configuration=production
   allow_failure: false
   artifacts:
     paths:
@@ -97,20 +97,14 @@ front-unit-test:
     - export CHROME_BIN=/usr/bin/chromium-browser
     - npm ci
   script:
-    # Karma s'arrêtera avec un code d'erreur si coverage < 70% grâce au karma.conf.js
     - npm test -- --no-watch --browsers=ChromeHeadlessCI --code-coverage
   coverage: '/Statements\s*:\s*(\d+\.?\d*)%/'
-  allow_failure: false  # Empêche la suite de la pipeline en cas d'échec
   artifacts:
     when: always
     paths:
       - coverage/
     reports:
       junit: coverage/junit.xml
-      # Ajout du rapport Cobertura pour l'intégration visuelle dans GitLab
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_COMMIT_BRANCH =~ /^(feat|feature)\/.*/
@@ -218,6 +212,16 @@ deploy-front-preprod:
 
 deploy-front-prod:
   stage: deploy
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    # Recreate SSH key from Base64
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    # Add VM host to known_hosts to avoid SSH prompt
+    - ssh-keyscan -H $VM_HOST_PREPROD >> ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no $VM_USER@$VM_HOST_PROD "~/ollmark-frontend/pg-generation-contenu/deploy.sh"
   rules:

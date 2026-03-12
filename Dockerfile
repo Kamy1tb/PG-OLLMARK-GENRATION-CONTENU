@@ -1,14 +1,12 @@
-FROM nginx:1.26-alpine
+FROM node:20
 
-RUN apk update && \
-    apk upgrade --available && \
-    rm -rf /var/cache/apk/*
+WORKDIR /app
 
-# Copy the custom NGINX configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY package*.json ./
+RUN npm install
 
-# Copy built frontend DIRECTLY from the GitLab CI artifact context
-COPY dist/Front/browser /usr/share/nginx/html
+COPY . .
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 4200
+
+CMD ["npm", "start", "--", "--host", "0.0.0.0", "--poll", "2000"]
