@@ -1,4 +1,4 @@
-import { mapShopFromDto, mapCategoryFromDto, GeoLocatedShopDto, CategoryDto } from './shop.mapper';
+import {CategoryDto, GeoLocatedShopDto, mapCategoryFromDto, mapMedia, mapShopFromDto, MediaDto} from './shop.mapper';
 
 describe('ShopMapper', () => {
   describe('toDomain / mapShopFromDto', () => {
@@ -15,15 +15,15 @@ describe('ShopMapper', () => {
             country: 'France',
             complement: 'Étage 2',
             phone: '0123456789',
-            geolocation: { coordinates: [2.3522, 48.8566] }
+            geolocation: {coordinates: [2.3522, 48.8566]}
           },
           urls: ['https://ollca.com/shop', 'https://api.ollca.com/shop/1'],
-          logo: { id: 'logo-1', url: 'https://example.com/logo.jpg' },
+          logo: {id: 'logo-1', url: 'https://example.com/logo.jpg'},
           photos: [
-            { id: 'photo-1', url: 'https://example.com/photo1.jpg' },
-            { id: 'photo-2', url: 'https://example.com/photo2.jpg' }
+            {id: 'photo-1', url: 'https://example.com/photo1.jpg'},
+            {id: 'photo-2', url: 'https://example.com/photo2.jpg'}
           ],
-          primaryCategory: { id: 'cat-1', label: 'Boulangerie' }
+          primaryCategory: {id: 'cat-1', label: 'Boulangerie'}
         }
       };
 
@@ -40,7 +40,8 @@ describe('ShopMapper', () => {
       expect(result.address.formatted).toBe('123 Rue du Pain, 75001 Paris');
       expect(result.humanUrl).toBe('ollca.com/paris/boutiques/boulangerie-parisienne');
       expect(result.technicalUrl).toBe('https://api.ollca.com/shop/1');
-      expect(result.logo?.url).toBe('https://example.com/logo.jpg');
+      // expect(result.logo?.url).toBe('https://example.com/logo.jpg');
+      // See below
       expect(result.photos.length).toBe(2);
       expect(result.primaryCategory?.label).toBe('Boulangerie');
       expect(result.geolocation?.latitude).toBe(48.8566);
@@ -72,7 +73,7 @@ describe('ShopMapper', () => {
         entity: {
           id: 'shop-3',
           label: 'Café de l\'Étoile',
-          address: { city: 'Lyon' }
+          address: {city: 'Lyon'}
         }
       };
 
@@ -83,7 +84,7 @@ describe('ShopMapper', () => {
 
     it('should return empty human URL if no city or label', () => {
       const dto: GeoLocatedShopDto = {
-        entity: { id: 'shop-4' }
+        entity: {id: 'shop-4'}
       };
 
       const result = mapShopFromDto(dto);
@@ -94,7 +95,7 @@ describe('ShopMapper', () => {
 
   describe('mapCategoryFromDto', () => {
     it('should map category DTO', () => {
-      const dto: CategoryDto = { id: 'cat-1', label: 'Boulangerie' };
+      const dto: CategoryDto = {id: 'cat-1', label: 'Boulangerie'};
 
       const result = mapCategoryFromDto(dto);
 
@@ -102,4 +103,29 @@ describe('ShopMapper', () => {
       expect(result.label).toBe('Boulangerie');
     });
   });
+
+  describe('mapMediaFromDto', () => {
+    it('should map image DTO with fit-in', () => {
+      const dto: MediaDto = {
+        id: "test",
+        url: "https://test.com/img"
+      }
+
+      const result = mapMedia(dto)
+      expect(result).toBeTruthy()
+      expect(result!.id).toBe(dto.id)
+      expect(result!.thumb.startsWith("https://test.com")).toBeTrue()
+      expect(result!.thumb.endsWith("/img")).toBeTrue()
+      expect(result!.thumb.includes("/fit-in/")).toBeTrue()
+      expect(result!.url).toBeTruthy()
+      expect(result!.url).toBe(dto.url)
+    });
+
+    it('should return null if given falsy object', () => {
+      const dto = undefined
+
+      const result = mapMedia(dto)
+      expect(result).toBeNull()
+    });
+  })
 });

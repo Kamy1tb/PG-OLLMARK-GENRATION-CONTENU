@@ -13,7 +13,7 @@
         <div class="entry-header">
           <img
             class="entry-logo"
-            [src]="entry.shop.logo?.url || entry.shop.photos[0]?.url || 'https://placehold.co/40x40'"
+            [src]="entry.shop.logo?.url || entry.shop.photos[0]?.thumb || 'https://placehold.co/40x40'"
             alt="logo boutique"
           />
           <div class="entry-info">
@@ -59,7 +59,7 @@
                     (click)="onPhotoToggle(entry, photo.id)"
                     aria-label="image de la boutique"
                   >
-                    <img [src]="photo.url" alt="image de la boutique" class="field-photo-thumb"/>
+                    <img [src]="photo.thumb" alt="image de la boutique" class="field-photo-thumb"/>
                     @if (!isPhotoSelected(entry, photo.id)) {
                       <div class="photo-overlay"></div>
                     }
@@ -80,5 +80,14 @@
         (click)="onGenerateAll()"
         [buttonType]="ButtonType.PRIMARY"/>
     </div>
+  }
+
+  @if (showModal && selectedShop) {
+    <app-shop-field-selector
+      [shop]="selectedShop"
+      mode="select"
+      (closed)="onModalClose()"
+      (confirmed)="onModalConfirm()"
+    />
   }
 </div>

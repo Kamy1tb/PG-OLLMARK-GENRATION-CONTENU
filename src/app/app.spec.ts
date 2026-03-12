@@ -1,3 +1,4 @@
+import {logger} from "../pino"
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {App} from './app';
 import {ShopApiService} from './core/http/shop-api.service';
@@ -24,7 +25,7 @@ function createMockShop(overrides: Partial<Shop> = {}): Shop {
     humanUrl: 'ollca.com/paris/boutiques/ma-boutique',
     technicalUrl: null,
     eligibilityUrl: null,
-    logo: {id: 'logo1', url: 'https://example.com/logo.jpg'},
+    logo: {id: 'logo1', thumb: 'https://example.com/logo.jpg'},
     photos: [],
     primaryCategory: {id: 'cat1', label: 'Boulangerie'},
     geolocation: {latitude: 48.8566, longitude: 2.3522},
@@ -84,7 +85,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     tick();
-    console.log(fixture.nativeElement)
+    logger.log(fixture.nativeElement)
     const shopView = fixture.nativeElement.querySelector('router-outlet');
     expect(shopView).toBeTruthy();
   }));

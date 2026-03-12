@@ -1,19 +1,20 @@
-import {Component, inject, output} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {CustomCheckbox} from '../../components/inputs/custom-checkbox/custom-checkbox';
 import {ImportedShopEntry, ShopSelectionStore} from '../../stores/shop-selection.store';
 import {SHOP_ATTRIBUTE_LABELS, ShopAttribute} from '../../models/shop-attribute.model';
-import { PENPOT_SERVICE } from '../../core/penpot/penpot.service';
-import { Shop } from '../../models/shop.model';
-import { ToastService } from '../../services/toast/toast.service';
-import {Card} from '../../components/containers/card/card';
-import {Button} from '../../components/inputs/button/button';
-import {ButtonType} from '../../models/ButtonType';
+import {PENPOT_SERVICE} from '../../core/penpot/penpot.service';
+import {Shop} from '../../models/shop.model';
+import {ToastService} from '../../services/toast/toast.service';
+import {ShopFieldSelector} from '../../components/specific/shop-field-selector/shop-field-selector';
+import {logger} from '../../../pino';
+import {CustomCheckbox} from '../../components/shared/src/inputs/custom-checkbox/custom-checkbox';
+import {Card} from '../../components/shared/src/containers/card/card';
+import {Button, ButtonType} from '../../components/shared/src/inputs/button/button';
 
 @Component({
   selector: 'app-selected-view',
   standalone: true,
-  imports: [CommonModule, CustomCheckbox, Card, Button],
+  imports: [CommonModule, CustomCheckbox, Card, Button, ShopFieldSelector],
   templateUrl: './selected-view.html',
   styleUrl: './selected-view.scss',
 })
@@ -22,8 +23,11 @@ export class SelectedView {
   readonly attributeLabels = SHOP_ATTRIBUTE_LABELS;
   private readonly penpotService = inject(PENPOT_SERVICE);
 
+  selectedShop: Shop | null = null;
+  showModal = false;
+
+
   private readonly toastService = inject(ToastService);
-  editEntry = output<Shop>();
 
   removeEntry(shopId: string): void {
     this.store.removeEntry(shopId);
@@ -48,11 +52,16 @@ export class SelectedView {
   getSubtitleForAttribute(entry: ImportedShopEntry, attribute: string): string {
     const shop = entry.shop;
     switch (attribute) {
-      case 'label': return shop.label;
-      case 'address': return shop.address.formatted;
-      case 'humanUrl': return shop.humanUrl ?? '';
-      case 'primaryCategory': return shop.primaryCategory?.label ?? '';
-      default: return '';
+      case 'label':
+        return shop.label;
+      case 'address':
+        return shop.address.formatted;
+      case 'humanUrl':
+        return shop.humanUrl ?? '';
+      case 'primaryCategory':
+        return shop.primaryCategory?.label ?? '';
+      default:
+        return '';
     }
   }
 
@@ -72,7 +81,7 @@ export class SelectedView {
 
 
       entry.selectedPhotos.forEach(photo => {
-        this.penpotService.createImage(photo.url);
+        this.penpotService.createImage(photo.url!);
       });
     });
 
@@ -85,9 +94,21 @@ export class SelectedView {
 
     this.store.clearEntries();
   }
+
   onEditClick(shop: Shop): void {
-    console.log('CLIC CAPTÉ DANS ENFANT (SelectedView) POUR :', shop.label);
-    this.editEntry.emit(shop);
+    logger.log(`CLIC CAPTÉ DANS ENFANT (SelectedView) POUR ${shop.label}`);
+    this.selectedShop = shop;
+    this.showModal = true;
+  }
+
+  onModalClose(): void {
+    this.showModal = false;
+    this.selectedShop = null;
+  }
+
+  onModalConfirm(): void {
+    this.showModal = false;
+    this.selectedShop = null;
   }
 
   protected readonly ButtonType = ButtonType;

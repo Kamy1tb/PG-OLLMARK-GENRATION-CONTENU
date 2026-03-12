@@ -16,8 +16,8 @@ const mockShop: Shop = {
   humanUrl: 'ollca.com/rouen/boutiques/boucherie-saint-clement',
   technicalUrl: null, eligibilityUrl: null, logo: null,
   photos: [
-    {id: 'p1', url: 'https://picsum.photos/seed/1/90/70'},
-    {id: 'p2', url: 'https://picsum.photos/seed/2/90/70'},
+    {id: 'p1', thumb: 'https://picsum.photos/thumb/seed/1/90/70', url: 'https://picsum.photos/seed/1/90/70'},
+    {id: 'p2', thumb: 'https://picsum.photos/thumb/seed/2/90/70', url: 'https://picsum.photos/seed/2/90/70'},
   ],
   primaryCategory: {id: 'c1', label: 'Boucherie'},
   geolocation: null,
