@@ -1,9 +1,11 @@
-import { Shop, ShopAddress, ShopCategory, ShopMedia, ShopGeoPoint } from '../../models/shop.model';
+import {Shop, ShopAddress, ShopCategory, ShopGeoPoint, ShopMedia} from '../../models/shop.model';
 
+const RATIO_MUL = 3
+const IMG_DIMS = {w: 269, h: 187} // -> aspect ratio of all Ollca images
 /**
  * DTOs correspondant à la réponse JSON de l'API Ollca
  */
-interface MediaDto {
+export interface MediaDto {
   id: string;
   url: string;
 }
@@ -58,8 +60,8 @@ export class ShopMapper {
       technicalUrl: dto.urls?.[1] ?? null,
       eligibilityUrl: dto.urls?.[2] ?? null,
       logo: mapMedia(dto.logo),
-      photos: (dto.photos ?? []).map(mapMediaRequired),
-      primaryCategory: mapCategory(dto.primaryCategory),
+      photos: (dto.photos ?? []).map(mapMedia).filter(p => !!p),
+      primaryCategory: (dto.primaryCategory as ShopCategory) ?? null,
       geolocation: mapGeoPoint(dto.address?.geolocation)
     };
   }
@@ -93,16 +95,11 @@ function mapAddress(dto?: AddressDto): ShopAddress {
   };
 }
 
-function mapMedia(dto?: MediaDto): ShopMedia | null {
-  return dto ? { id: dto.id, url: dto.url } : null;
-}
-
-function mapMediaRequired(dto: MediaDto): ShopMedia {
-  return { id: dto.id, url: dto.url };
-}
-
-function mapCategory(dto?: CategoryDto): ShopCategory | null {
-  return dto ? { id: dto.id, label: dto.label } : null;
+export function mapMedia(dto?: MediaDto): ShopMedia | null {
+  if (!dto) return null
+  const url = new URL(dto.url)
+  url.pathname = `/fit-in/${IMG_DIMS.w * RATIO_MUL}x${IMG_DIMS.h * RATIO_MUL}/${url.pathname}`
+  return {id: dto.id, thumb: url.toString(), url: dto.url};
 }
 
 function mapGeoPoint(geo?: { coordinates: [number, number] }): ShopGeoPoint | null {
