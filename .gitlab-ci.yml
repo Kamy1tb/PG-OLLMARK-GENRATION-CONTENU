@@ -69,7 +69,7 @@ build-frontend:
   before_script:
     - npm install
   script:
-    - npm run build -- --configuration=production
+    - npm run build -- --configuration=production --base-href=/generation/
   allow_failure: false
   artifacts:
     paths:
