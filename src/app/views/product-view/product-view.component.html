@@ -26,7 +26,13 @@
       (scrolledIndexChange)="onVirtualScroll($event)">
       <div *cdkVirtualFor="let row of productRows; trackBy: trackRow" class="product-row">
         @for (product of row; track product.id) {
-          <app-product-card [product]="product"></app-product-card>
+          
+          <app-product-card 
+            [product]="product"
+            (generate)="onGenerate($event)"
+            (add)="onAdd($event)">
+          </app-product-card>
+
         }
       </div>
       @if (loadingMore) {
@@ -36,5 +42,14 @@
         </div>
       }
     </cdk-virtual-scroll-viewport>
+  }
+
+   @if (showModal && selectedProduct) {
+    <app-product-field-selector
+      [product]="selectedProduct"
+      [mode]="selectedMode"
+      (closed)="onModalClose()"
+      (confirmed)="onModalConfirm()"
+    />
   }
 </div>

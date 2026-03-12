@@ -6,6 +6,10 @@ import { Product, ProductImage } from '../../models/product.model';
 import { Paginated } from '../../models/pagination.model';
 import { provideRouter } from '@angular/router';
 
+
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+
 function createMockProduct(overrides: Partial<Product> = {}): Product {
   const defaultImages: ProductImage[] = [
     { id: 'img1', url: 'https://example.com/product.jpg' }
@@ -21,12 +25,16 @@ function createMockProduct(overrides: Partial<Product> = {}): Product {
     active: true,
     reference: 'REF001',
     vat: 20,
+    weight: null,
+    typedTags: [],
+    primaryCategoryLabel: null,
     ...overrides
   };
 }
 
 describe('ProductViewComponent', () => {
   let mockProductApiService: jasmine.SpyObj<ProductApiService>;
+  
   const mockProducts: Product[] = [
     createMockProduct({ id: '1', label: 'Produit 1', price: 15.99 }),
     createMockProduct({ id: '2', label: 'Produit 2', price: 25.50 })
@@ -42,13 +50,20 @@ describe('ProductViewComponent', () => {
   };
 
   beforeEach(async () => {
-    mockProductApiService = jasmine.createSpyObj('ProductApiService', ['search']);
+    // Création du mock avec la méthode getGlobalCategories
+    mockProductApiService = jasmine.createSpyObj('ProductApiService', ['search', 'getGlobalCategories']);
+    
+    // Configuration des retours par défaut du mock
     mockProductApiService.search.and.returnValue(of(mockPaginatedResponse));
+    mockProductApiService.getGlobalCategories.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ProductViewComponent],
       providers: [
         provideRouter([]),
+       
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: ProductApiService, useValue: mockProductApiService }
       ]
     }).compileComponents();
@@ -60,11 +75,13 @@ describe('ProductViewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load products on init', fakeAsync(() => {
+  it('should load products and categories on init', fakeAsync(() => {
     const fixture = TestBed.createComponent(ProductViewComponent);
     fixture.detectChanges();
     tick();
 
+    // Vérifie que les deux appels API ont bien été faits au démarrage
+    expect(mockProductApiService.getGlobalCategories).toHaveBeenCalled();
     expect(mockProductApiService.search).toHaveBeenCalled();
     expect(fixture.componentInstance.products.length).toBe(2);
     expect(fixture.componentInstance.loading).toBeFalse();
@@ -88,6 +105,7 @@ describe('ProductViewComponent', () => {
     tick();
 
     expect(fixture.componentInstance.searchQuery).toBe('test');
+    // search est appelé 1 fois au init, puis 1 fois lors de l'update = 2 fois
     expect(mockProductApiService.search).toHaveBeenCalledTimes(2);
   }));
 
@@ -186,8 +204,8 @@ describe('ProductViewComponent', () => {
       tick();
 
       const row = [
-        { id: 'abc', label: 'Product A', imageUrl: '', price: '10.00 €' },
-        { id: 'xyz', label: 'Product B', imageUrl: '', price: '20.00 €' }
+        createMockProduct({ id: 'abc', label: 'Product A', price: 10 }),
+        createMockProduct({ id: 'xyz', label: 'Product B', price: 20 })
       ];
       const trackValue = fixture.componentInstance.trackRow(0, row);
 
@@ -272,9 +290,10 @@ describe('ProductViewComponent', () => {
       expect(fixture.componentInstance.productRows.length).toBe(1);
 
       const additionalProducts = [
-        { id: '3', label: 'Product 3', imageUrl: '', price: '30.00 €' },
-        { id: '4', label: 'Product 4', imageUrl: '', price: '40.00 €' }
+        createMockProduct({ id: '3', label: 'Product 3', price: 30 }),
+        createMockProduct({ id: '4', label: 'Product 4', price: 40 })
       ];
+      
       fixture.componentInstance.products = [...fixture.componentInstance.products, ...additionalProducts];
       fixture.componentInstance.productRows = [
         [fixture.componentInstance.products[0], fixture.componentInstance.products[1]],
@@ -284,5 +303,83 @@ describe('ProductViewComponent', () => {
       expect(fixture.componentInstance.products.length).toBe(4);
       expect(fixture.componentInstance.productRows.length).toBe(2);
     }));
+
+    it('should reload products with correct sort when a category is selected', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onCategorySelect('cat-123');
+    tick();
+
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(fixture.componentInstance.selectedCategoryId()).toBe('cat-123');
+    
+    
+    expect(lastCall.sort).toEqual(['-rank']); 
+    expect(lastCall.categoryIds).toEqual(['cat-123']);
+  }));
+  it('should update tag filter and reload products', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onTagSelect('tag-1');
+    tick();
+
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(fixture.componentInstance.selectedTagId).toBe('tag-1');
+    expect(lastCall.tagIds).toEqual(['tag-1']);
+  }));
+
+  it('should handle search update', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.onSearchUpdate('test');
+    tick();
+
+    expect(fixture.componentInstance.searchQuery).toBe('test');
+    expect(mockProductApiService.search).toHaveBeenCalledTimes(2);
+  }));
+
+  // --- TESTS DE LA MODALE ---
+
+  it('should open modal in quick mode when onGenerate is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    const product = mockProducts[0];
+    
+    fixture.componentInstance.onGenerate(product);
+    
+    expect(fixture.componentInstance.showModal).toBeTrue();
+    expect(fixture.componentInstance.selectedProduct).toBe(product);
+    expect(fixture.componentInstance.selectedMode).toBe('quick');
+  });
+
+  it('should open modal in select mode when onAdd is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    const product = mockProducts[1];
+    
+    fixture.componentInstance.onAdd(product);
+    
+    expect(fixture.componentInstance.showModal).toBeTrue();
+    expect(fixture.componentInstance.selectedProduct).toBe(product);
+    expect(fixture.componentInstance.selectedMode).toBe('select');
+  });
+
+  it('should close modal and reset selection on close/confirm', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.componentInstance.showModal = true;
+    fixture.componentInstance.selectedProduct = mockProducts[0];
+
+    fixture.componentInstance.onModalClose();
+    expect(fixture.componentInstance.showModal).toBeFalse();
+    expect(fixture.componentInstance.selectedProduct).toBeNull();
+
+    fixture.componentInstance.showModal = true;
+    fixture.componentInstance.onModalConfirm();
+    expect(fixture.componentInstance.showModal).toBeFalse();
+  });
   });
 });

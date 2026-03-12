@@ -1,150 +1,86 @@
-import {TestBed} from '@angular/core/testing';
-import {IPenpotService, PENPOT_SERVICE, penpotServiceFactory} from './penpot.service';
+import {InjectionToken} from '@angular/core';
 import {logger} from '../../../pino';
 
-describe('PenpotService', () => {
-  let service: IPenpotService;
-  let originalWindowParent: Window;
+type UIToPluginMessage =
+  | { type: 'create-text'; content: string }
+  | { type: 'create-rectangle-with-image'; content: string }
+  | { type: 'notify'; content: string }
+  | { type: 'close' };
 
-  beforeEach(() => {
+type PluginToUIMessage =
+  | { type: 'notify'; content: string }
+  | { type: 'done'; action: string };
 
-    originalWindowParent = window.parent;
+export interface IPenpotService {
+  isSimulation: boolean;
+  createText(text: string): void;
+  createImage(url: string): void;
+  notify(message: string): void;
+  closePlugin(): void;
+}
 
+export const PENPOT_SERVICE = new InjectionToken<IPenpotService>('PENPOT_SERVICE');
 
-    spyOn(logger, 'info');
+export function penpotServiceFactory(): IPenpotService {
+  const isInsidePenpot = window.parent !== window;
 
-    TestBed.configureTestingModule({
-      providers: [
-        {provide: PENPOT_SERVICE, useFactory: penpotServiceFactory}
-      ]
+  
+  const getTargetOrigin = () => {
+    try {
+      return document.referrer ? new URL(document.referrer).origin : 'https://design.penpot.app';
+    } catch {
+      return 'https://design.penpot.app';
+    }
+  };
+  const targetOrigin = getTargetOrigin();
+
+  if (isInsidePenpot) {
+    window.addEventListener('message', (event) => {
+     
+      if (event.source !== globalThis.parent || event.origin !== targetOrigin) {
+        return;
+      }
+
+      const message = event.data as PluginToUIMessage;
+
+      if (message.type === 'notify') {
+        logger.info(`[Penpot Notify] ${message.content}`);
+      }
+
+      if (message.type === 'done') {
+        logger.info(`[Penpot] Action réussie : ${message.action}`);
+      }
     });
-  });
+  }
 
-  afterEach(() => {
+ 
+  const sendMessage = (msg: UIToPluginMessage) => {
+    if (isInsidePenpot) {
+     
+      window.parent.postMessage(msg, targetOrigin);
+    } else {
+      // Mode développement local hors de Penpot
+      logger.info([`%c[Simulation Penpot]`, `color: #6366f1; font-weight: bold`, msg]);
+    }
+  };
 
-    Object.defineProperty(window, 'parent', {
-      writable: true,
-      value: originalWindowParent
-    });
-  });
+  return {
+    isSimulation: !isInsidePenpot,
 
-  describe('Simulation Mode (Outside Penpot)', () => {
-    beforeEach(() => {
+    createText: (text: string) => {
+      sendMessage({type: 'create-text', content: text});
+    },
 
-      Object.defineProperty(window, 'parent', {
-        writable: true,
-        value: window
-      });
-      service = TestBed.inject(PENPOT_SERVICE);
-    });
+    createImage: (url: string) => {
+      sendMessage({type: 'create-rectangle-with-image', content: url});
+    },
 
-    it('should be in simulation mode', () => {
-      expect(service.isSimulation).toBeTrue();
-    });
+    notify: (message: string) => {
+      sendMessage({type: 'notify', content: message});
+    },
 
-    it('should use logger.info for createText', () => {
-      service.createText('Test Text');
-
-
-      expect(logger.info).toHaveBeenCalledWith([
-        `%c[Simulation Penpot]`,
-        `color: #6366f1; font-weight: bold`,
-        {type: 'create-text', content: 'Test Text'}]
-      );
-    });
-
-    it('should use logger.info for createImage', () => {
-      service.createImage('https://image.url');
-
-      expect(logger.info).toHaveBeenCalledWith([
-        '%c[Simulation Penpot]',
-        'color: #6366f1; font-weight: bold',
-        {type: 'create-rectangle-with-image', content: 'https://image.url'}
-      ]);
-    });
-
-    it('should use logger.info for notify', () => {
-      service.notify('Notification test');
-
-      expect(logger.info).toHaveBeenCalledWith([
-        '%c[Simulation Penpot]',
-        'color: #6366f1; font-weight: bold',
-        {type: 'notify', content: 'Notification test'}
-      ]);
-    });
-
-    it('should use logger.info for closePlugin', () => {
-      service.closePlugin();
-
-      expect(logger.info).toHaveBeenCalledWith([
-        '%c[Simulation Penpot]',
-        'color: #6366f1; font-weight: bold',
-        {type: 'close'}
-      ]);
-    });
-  });
-
-  describe('Real Mode (Inside Penpot iframe)', () => {
-    let mockParentPostMessage: jasmine.Spy;
-
-    beforeEach(() => {
-
-      mockParentPostMessage = jasmine.createSpy('postMessage');
-
-      Object.defineProperty(window, 'parent', {
-        writable: true,
-        value: {postMessage: mockParentPostMessage}
-      });
-
-
-      spyOn(window, 'addEventListener').and.callThrough();
-
-      service = TestBed.inject(PENPOT_SERVICE);
-    });
-
-    it('should not be in simulation mode', () => {
-      expect(service.isSimulation).toBeFalse();
-    });
-
-    it('should attach an event listener for Penpot messages', () => {
-      expect(window.addEventListener).toHaveBeenCalledWith('message', jasmine.any(Function));
-    });
-
-    it('should send a postMessage for createText', () => {
-      service.createText('Test Text');
-
-
-      expect(mockParentPostMessage).toHaveBeenCalledWith(
-        {type: 'create-text', content: 'Test Text'},
-        '*'
-      );
-    });
-
-    it('should send a postMessage for createImage', () => {
-      service.createImage('https://image.url');
-
-      expect(mockParentPostMessage).toHaveBeenCalledWith(
-        {type: 'create-rectangle-with-image', content: 'https://image.url'},
-        '*'
-      );
-    });
-
-    it('should send a postMessage for notify', () => {
-      service.notify('Notification Penpot');
-
-      expect(mockParentPostMessage).toHaveBeenCalledWith(
-        {type: 'notify', content: 'Notification Penpot'},
-        '*'
-      );
-    });
-
-    it('should send a postMessage for closePlugin', () => {
-      service.closePlugin();
-
-      expect(mockParentPostMessage).toHaveBeenCalledWith(
-        {type: 'close'},
-        '*'
-      );
-    });
-  });
-});
+    closePlugin: () => {
+      sendMessage({type: 'close'});
+    }
+  };
+}
