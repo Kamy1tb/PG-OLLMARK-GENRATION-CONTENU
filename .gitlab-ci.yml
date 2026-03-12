@@ -69,7 +69,7 @@ build-frontend:
   before_script:
     - npm install
   script:
-    - npm run build -- --configuration=production
+    - npm run build -- --configuration=production --base-href=/generation/
   allow_failure: false
   artifacts:
     paths:
@@ -218,16 +218,6 @@ deploy-front-preprod:
 
 deploy-front-prod:
   stage: deploy
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
-  before_script:
-    # Recreate SSH key from Base64
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    # Add VM host to known_hosts to avoid SSH prompt
-    - ssh-keyscan -H $VM_HOST_PREPROD >> ~/.ssh/known_hosts
   script:
     - ssh -o StrictHostKeyChecking=no $VM_USER@$VM_HOST_PROD "~/ollmark-frontend/pg-generation-contenu/deploy.sh"
   rules:
