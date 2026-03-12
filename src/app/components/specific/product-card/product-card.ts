@@ -1,14 +1,7 @@
-import {ChangeDetectionStrategy, Component, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, input, output} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import {Product} from '../../../models/product.model';
 import {BaseCard, PLACEHOLDER_URL} from '../../shared/src/widgets/base-card/base-card';
-
-export interface SimpleProduct {
-  id: string;
-  label: string;
-  imageUrl: string;
-  price?: string;
-}
-
 @Component({
   selector: 'app-product-card',
   standalone: true,
@@ -18,22 +11,27 @@ export interface SimpleProduct {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductCard {
-  product = input.required<SimpleProduct>();
+  product = input.required<Product>();
+  
+  
+  generate = output<Product>();
+  add = output<Product>();
 
-  getImageUrl(): string {
-    return this.product().imageUrl || PLACEHOLDER_URL;
-  }
+  imageUrl = computed(() => {
+    const images = this.product().images;
+    return images && images.length > 0 ? images[0].url : PLACEHOLDER_URL;
+  });
 
-  getLabel(): string {
-    const product = this.product();
-    return product.price ? `${product.label} - ${product.price}` : product.label;
-  }
+  label = computed(() => {
+    const p = this.product();
+    return p.price !== null ? `${p.label} - ${p.price.toFixed(2)} €` : p.label;
+  });
 
   onGenerate(): void {
-    console.log('Générer produit:', this.product().label);
+    this.generate.emit(this.product());
   }
 
   onAdd(): void {
-    console.log('Ajouter produit:', this.product().label);
+    this.add.emit(this.product());
   }
 }

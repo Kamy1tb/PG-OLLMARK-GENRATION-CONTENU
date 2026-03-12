@@ -95,25 +95,70 @@
       currentY += 20;
       if (data.photos && data.photos.length > 0) {
         for (const photoUrl of data.photos) {
-          const rect = penpot.createRectangle();
-          if (rect) {
-            rect.resize(200, 200);
-            rect.x = currentX;
-            rect.y = currentY;
-            if (board) board.appendChild(rect);
-            currentY += 220;
-            try {
-              const imageData = await penpot.uploadMediaUrl("plugin-image", photoUrl);
-              if (imageData) {
+          try {
+            const imageData = await penpot.uploadMediaUrl("plugin-image", photoUrl);
+            if (imageData) {
+              const rect = penpot.createRectangle();
+              if (rect) {
+                rect.resize(imageData.width, imageData.height);
+                rect.x = currentX;
+                rect.y = currentY;
+                if (board) board.appendChild(rect);
                 rect.fills = [{ fillOpacity: 1, fillImage: imageData }];
+                currentY += imageData.height + 20;
               }
-            } catch (error) {
-              console.error("Erreur lors du t\xE9l\xE9chargement de la photo", error);
             }
+          } catch (error) {
+            console.error("Erreur lors du t\xE9l\xE9chargement de la photo", error);
           }
         }
       }
       notifyUI("Import rapide termin\xE9 avec succ\xE8s !");
+      penpot.ui.sendMessage({ type: "import-success" });
+      return;
+    }
+    if (message.type === "quick-import-product-direct") {
+      const { data } = message;
+      const startPos = getStartingPosition();
+      const currentX = startPos.x;
+      let currentY = startPos.y;
+      const board = startPos.targetBoard;
+      const addText = (textContent) => {
+        const textNode = penpot.createText(textContent);
+        if (textNode) {
+          textNode.x = currentX;
+          textNode.y = currentY;
+          if (board) board.appendChild(textNode);
+          currentY += 40;
+        }
+      };
+      if (data.productLabel) addText(`Nom : ${data.productLabel}`);
+      if (data.price) addText(`Prix : ${data.price}`);
+      if (data.weight) addText(`Poids : ${data.weight}`);
+      if (data.category) addText(`Cat\xE9gorie : ${data.category}`);
+      if (data.tags) addText(`Tags : ${data.tags}`);
+      currentY += 20;
+      if (data.photos && data.photos.length > 0) {
+        for (const photoUrl of data.photos) {
+          try {
+            const imageData = await penpot.uploadMediaUrl("plugin-image", photoUrl);
+            if (imageData) {
+              const rect = penpot.createRectangle();
+              if (rect) {
+                rect.resize(imageData.width, imageData.height);
+                rect.x = currentX;
+                rect.y = currentY;
+                if (board) board.appendChild(rect);
+                rect.fills = [{ fillOpacity: 1, fillImage: imageData }];
+                currentY += imageData.height + 20;
+              }
+            }
+          } catch (error) {
+            console.error("Erreur lors du t\xE9l\xE9chargement de la photo", error);
+          }
+        }
+      }
+      notifyUI("Import rapide du produit termin\xE9 avec succ\xE8s !");
       penpot.ui.sendMessage({ type: "import-success" });
       return;
     }
@@ -138,22 +183,22 @@
       return;
     }
     if (message.type === "create-rectangle-with-image") {
-      const rect = penpot.createRectangle();
-      if (!rect) {
-        notifyUI("Impossible de cr\xE9er le rectangle.");
-        return;
-      }
-      rect.resize(200, 200);
-      rect.x = globalCursorX;
-      rect.y = globalCursorY;
-      if (globalTargetBoard) globalTargetBoard.appendChild(rect);
-      globalCursorY += 220;
       try {
         const imageData = await penpot.uploadMediaUrl("plugin-image", message.content);
         if (imageData) {
+          const rect = penpot.createRectangle();
+          if (!rect) {
+            notifyUI("Impossible de cr\xE9er le rectangle.");
+            return;
+          }
+          rect.resize(imageData.width, imageData.height);
+          rect.x = globalCursorX;
+          rect.y = globalCursorY;
+          if (globalTargetBoard) globalTargetBoard.appendChild(rect);
           rect.fills = [{ fillOpacity: 1, fillImage: imageData }];
+          globalCursorY += imageData.height + 20;
+          penpot.ui.sendMessage({ type: "done", action: "create-rectangle-with-image" });
         }
-        penpot.ui.sendMessage({ type: "done", action: "create-rectangle-with-image" });
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Erreur inconnue";
         notifyUI(`Erreur lors de l\u2019importation de l\u2019image : ${errorMessage}`);
