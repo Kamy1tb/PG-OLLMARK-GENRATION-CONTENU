@@ -14,7 +14,18 @@ type UIToPluginMessage =
     category: string | null;
     photos: string[];
   }
-};
+}
+|  {
+      type: 'quick-import-product-direct';
+      data: {
+        productLabel: string | null;
+        price: string | null;
+        weight: string | null;
+        category: string | null;
+        tags: string | null;
+        photos: string[];
+      };
+    };
 
 type PluginToUIMessage =
   | { type: 'notify'; content: string }
@@ -144,29 +155,100 @@ penpot.ui.onMessage<UIToPluginMessage>(async (message) => {
 
     if (data.photos && data.photos.length > 0) {
       for (const photoUrl of data.photos) {
-        const rect = penpot.createRectangle();
-        if (rect) {
-          rect.resize(200, 200);
-          rect.x = currentX;
-          rect.y = currentY;
-          if (board) board.appendChild(rect);
-
-          currentY += 220;
-
-          try {
-            const imageData = await penpot.uploadMediaUrl('plugin-image', photoUrl);
-            if (imageData) {
+        try {
+          // 1. On télécharge d'abord l'image pour connaître sa taille
+          const imageData = await penpot.uploadMediaUrl('plugin-image', photoUrl);
+          
+          if (imageData) {
+            // 2. On crée le rectangle
+            const rect = penpot.createRectangle();
+            if (rect) {
+              // 3. On lui donne la VRAIE taille de l'image
+              rect.resize(imageData.width, imageData.height);
+              rect.x = currentX;
+              rect.y = currentY;
+              
+              if (board) board.appendChild(rect);
+              
+              // 4. On applique l'image
               rect.fills = [{fillOpacity: 1, fillImage: imageData}];
+              
+              // 5. On met à jour l'espacement Y en se basant sur la vraie hauteur (+ 20px d'espace)
+              currentY += imageData.height + 20; 
             }
-          } catch (error) {
-            console.error('Erreur lors du téléchargement de la photo', error);
           }
+        } catch (error) {
+          console.error('Erreur lors du téléchargement de la photo', error);
         }
+      
       }
     }
 
     notifyUI('Import rapide terminé avec succès !');
     penpot.ui.sendMessage({type: 'import-success'});
+    return;
+  }
+
+
+
+  if (message.type === 'quick-import-product-direct') {
+    const {data} = message;
+
+    // On calcule la position idéale
+    const startPos = getStartingPosition();
+    const currentX = startPos.x;
+    let currentY = startPos.y;
+    const board = startPos.targetBoard;
+
+    const addText = (textContent: string) => {
+      const textNode = penpot.createText(textContent);
+      if (textNode) {
+        textNode.x = currentX;
+        textNode.y = currentY;
+        if (board) board.appendChild(textNode);
+        currentY += 40;
+      }
+    };
+
+    // Création des textes
+    if (data.productLabel) addText(`Nom : ${data.productLabel}`);
+    if (data.price) addText(`Prix : ${data.price}`);
+    if (data.weight) addText(`Poids : ${data.weight}`);
+    if (data.category) addText(`Catégorie : ${data.category}`);
+    if (data.tags) addText(`Tags : ${data.tags}`);
+
+    currentY += 20;
+
+    // Création des images
+    if (data.photos && data.photos.length > 0) {
+      for (const photoUrl of data.photos) {
+        try {
+          const imageData = await penpot.uploadMediaUrl('plugin-image', photoUrl);
+          
+          if (imageData) {
+            const rect = penpot.createRectangle();
+            if (rect) {
+              rect.resize(imageData.width, imageData.height);
+              rect.x = currentX;
+              rect.y = currentY;
+              
+              if (board) board.appendChild(rect);
+              
+              rect.fills = [{fillOpacity: 1, fillImage: imageData}];
+              
+              // Espacement dynamique basé sur la hauteur de l'image
+              currentY += imageData.height + 20; 
+            }
+          }
+        } catch (error) {
+          console.error('Erreur lors du téléchargement de la photo', error);
+        }
+      
+      }
+    }
+
+    notifyUI('Import rapide du produit terminé avec succès !');
+    penpot.ui.sendMessage({type: 'import-success'} as PluginToUIMessage);
     return;
   }
 
@@ -196,25 +278,31 @@ penpot.ui.onMessage<UIToPluginMessage>(async (message) => {
   }
 
   if (message.type === 'create-rectangle-with-image') {
-    const rect = penpot.createRectangle();
-    if (!rect) {
-      notifyUI('Impossible de créer le rectangle.');
-      return;
-    }
-
-    rect.resize(200, 200);
-    rect.x = globalCursorX;
-    rect.y = globalCursorY;
-    if (globalTargetBoard) globalTargetBoard.appendChild(rect);
-    globalCursorY += 220;
-
     try {
+      // 1. On attend de récupérer l'image
       const imageData = await penpot.uploadMediaUrl('plugin-image', message.content);
+      
       if (imageData) {
-        rect.fills = [{fillOpacity: 1, fillImage: imageData}];
-      }
+        // 2. On crée le rectangle ensuite
+        const rect = penpot.createRectangle();
+        if (!rect) {
+          notifyUI('Impossible de créer le rectangle.');
+          return;
+        }
 
-      penpot.ui.sendMessage({type: 'done', action: 'create-rectangle-with-image'} as PluginToUIMessage);
+        // 3. Application de la taille réelle et positionnement
+        rect.resize(imageData.width, imageData.height);
+        rect.x = globalCursorX;
+        rect.y = globalCursorY;
+        
+        if (globalTargetBoard) globalTargetBoard.appendChild(rect);
+        
+        // 4. On remplit et on ajuste le curseur global
+        rect.fills = [{fillOpacity: 1, fillImage: imageData}];
+        globalCursorY += imageData.height + 20; 
+
+        penpot.ui.sendMessage({type: 'done', action: 'create-rectangle-with-image'} as PluginToUIMessage);
+      }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
       notifyUI(`Erreur lors de l’importation de l’image : ${errorMessage}`);

@@ -32,7 +32,13 @@
       (scrolledIndexChange)="onVirtualScroll($event)">
       <div *cdkVirtualFor="let row of productRows; trackBy: trackRow" class="product-row">
         @for (product of row; track product.id) {
-          <app-product-card [product]="product"></app-product-card>
+          
+          <app-product-card 
+            [product]="product"
+            (generate)="onGenerate($event)"
+            (add)="onAdd($event)">
+          </app-product-card>
+
         }
       </div>
       @if (loadingMore) {
@@ -44,6 +50,7 @@
     </cdk-virtual-scroll-viewport>
   }
 
+<<<<<<< HEAD
   @if (showShopSelectionModal) {
     <app-shop-selection-popin
       (shopSelected)="onShopSelected($event)"
@@ -51,3 +58,14 @@
     </app-shop-selection-popin>
   }
 </div>
+=======
+   @if (showModal && selectedProduct) {
+    <app-product-field-selector
+      [product]="selectedProduct"
+      [mode]="selectedMode"
+      (closed)="onModalClose()"
+      (confirmed)="onModalConfirm()"
+    />
+  }
+</div>
+>>>>>>> c4b29fe (Feature/olm 1260)
