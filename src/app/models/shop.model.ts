@@ -23,7 +23,8 @@ export interface ShopAddress {
 
 export interface ShopMedia {
   id: string;
-  url: string;
+  thumb: string;
+  url?: string;
 }
 
 export interface ShopCategory {

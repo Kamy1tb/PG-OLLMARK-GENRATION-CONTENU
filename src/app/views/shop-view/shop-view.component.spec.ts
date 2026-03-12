@@ -24,7 +24,7 @@ function createMockShop(overrides: Partial<Shop> = {}): Shop {
     humanUrl: 'ollca.com/paris/boutiques/ma-boutique',
     technicalUrl: null,
     eligibilityUrl: null,
-    logo: { id: 'logo1', url: 'https://example.com/logo.jpg' },
+    logo: { id: 'logo1', thumb: 'https://example.com/logo.jpg' },
     photos: [],
     primaryCategory: { id: 'cat1', label: 'Boulangerie' },
     geolocation: { latitude: 48.8566, longitude: 2.3522 },
