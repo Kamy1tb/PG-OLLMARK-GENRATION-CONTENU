@@ -17,6 +17,10 @@
   gap: 16px;
 }
 
+.shop-selector-wrapper {
+  flex-shrink: 0;
+}
+
 .filters-row {
   display: flex;
   flex-direction: row;

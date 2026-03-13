@@ -28,6 +28,7 @@ export interface ProductFilters {
   categoryIds?: string[];
   catalogIds?: string[];
   tagIds?: string[];
+  shop?: string;
   sort?: string[];
   page: number;
   size: number;
