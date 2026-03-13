@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { Product, ProductImage } from '../../models/product.model';
 import { Paginated } from '../../models/pagination.model';
 import { provideRouter } from '@angular/router';
+import { Shop } from '../../models/shop.model';
 
 
 import { provideHttpClient } from '@angular/common/http';
@@ -28,6 +29,30 @@ function createMockProduct(overrides: Partial<Product> = {}): Product {
     weight: null,
     typedTags: [],
     primaryCategoryLabel: null,
+    ...overrides
+  };
+}
+
+function createMockShop(overrides: Partial<Shop> = {}): Shop {
+  return {
+    id: 'shop-1',
+    label: 'Boutique Test',
+    address: {
+      street: '1 rue test',
+      city: 'Paris',
+      zipCode: '75001',
+      country: 'France',
+      complement: null,
+      phone: null,
+      formatted: '1 rue test, 75001 Paris'
+    },
+    humanUrl: null,
+    technicalUrl: null,
+    eligibilityUrl: null,
+    logo: {id: 'logo-1', thumb: 'https://example.com/logo.png'},
+    photos: [],
+    primaryCategory: null,
+    geolocation: null,
     ...overrides
   };
 }
@@ -381,5 +406,58 @@ describe('ProductViewComponent', () => {
     fixture.componentInstance.onModalConfirm();
     expect(fixture.componentInstance.showModal).toBeFalse();
   });
+
+  it('should open shop selection modal when onShopChoose is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+
+    fixture.componentInstance.onShopChoose();
+
+    expect(fixture.componentInstance.showShopSelectionModal).toBeTrue();
+  });
+
+  it('should close shop selection modal when onShopSelectionClose is called', () => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.componentInstance.showShopSelectionModal = true;
+
+    fixture.componentInstance.onShopSelectionClose();
+
+    expect(fixture.componentInstance.showShopSelectionModal).toBeFalse();
+  });
+
+  it('should store selected shop and reload products', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    const selectedShop = createMockShop({id: 'shop-42', label: 'Boucherie Centrale'});
+
+    fixture.componentInstance.onShopSelected(selectedShop);
+    tick();
+
+    expect(fixture.componentInstance.selectedShop?.id).toBe('shop-42');
+    expect(fixture.componentInstance.selectedShop?.label).toBe('Boucherie Centrale');
+    expect(fixture.componentInstance.showShopSelectionModal).toBeFalse();
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(lastCall.shop).toBe('shop-42');
+  }));
+
+  it('should include selected shop in product search after selecting a category', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ProductViewComponent);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.selectedShop = {
+      id: 'shop-99',
+      label: 'Primeur',
+      logoUrl: null
+    };
+
+    fixture.componentInstance.onCategorySelect('cat-123');
+    tick();
+
+    const lastCall = mockProductApiService.search.calls.mostRecent().args[0];
+    expect(lastCall.categoryIds).toEqual(['cat-123']);
+    expect(lastCall.shop).toBe('shop-99');
+  }));
   });
 });
