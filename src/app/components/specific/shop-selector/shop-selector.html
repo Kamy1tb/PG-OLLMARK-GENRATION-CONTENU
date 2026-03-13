@@ -1,0 +1,22 @@
+<div class="shop-selector">
+  <div class="shop-info">
+    @if (selectedShop()) {
+      <img 
+        [src]="selectedShop()!.logoUrl || 'assets/placeholder-shop.png'" 
+        [alt]="selectedShop()!.label"
+        class="shop-logo"
+      />
+      <span class="shop-name">{{ selectedShop()!.label }}</span>
+    } @else {
+      <span class="no-shop-message">Aucune boutique sélectionnée</span>
+    }
+  </div>
+  
+  <div class="shop-actions">
+    <app-button
+      [buttonText]="'Choisir'"
+      [buttonType]="ButtonType.PRIMARY"
+      (buttonClicked)="onChooseClick()"
+    ></app-button>
+  </div>
+</div>

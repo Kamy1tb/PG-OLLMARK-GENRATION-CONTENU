@@ -1,4 +1,10 @@
 <div class="product-view-container">
+  <app-shop-selector
+    [selectedShop]="selectedShop"
+    (chooseClicked)="onShopChoose()"
+    class="shop-selector-wrapper">
+  </app-shop-selector>
+
   <div class="filters-row">
     <app-search-bar (inputUpdated)="onSearchUpdate($event)"></app-search-bar>
     <app-drop-down
@@ -51,5 +57,12 @@
       (closed)="onModalClose()"
       (confirmed)="onModalConfirm()"
     />
+  }
+
+  @if (showShopSelectionModal) {
+    <app-shop-selection-popin
+      (shopSelected)="onShopSelected($event)"
+      (closed)="onShopSelectionClose()">
+    </app-shop-selection-popin>
   }
 </div>
