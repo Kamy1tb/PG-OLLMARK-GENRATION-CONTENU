@@ -1,0 +1,16 @@
+.action-btn {
+  min-width: 72px;
+  height: 28px;
+  border: 1px solid var(--button-primary);
+  background: var(--button-primary);
+  color: var(--button-primary-text, #fff);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 10px;
+}
+
+.action-btn:hover {
+  opacity: 0.92;
+}

@@ -55,6 +55,10 @@ export class ProductApiService {
       params = params.set('tagIds', filters.tagIds.join(','));
     }
 
+    if (filters.shop) {
+      params = params.set('shop', filters.shop);
+    }
+
     const sortFields = filters.sort || ['rank'];
 
     sortFields.forEach(field => {
